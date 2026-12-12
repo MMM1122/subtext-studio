@@ -27,6 +27,7 @@ export function GlobalHeader() {
       <Wordmark />
       <nav className="flex items-center gap-1">
         {link("/library", "Library")}
+        {link("/philosophy", "Philosophy Lab")}
         {link("/settings", "Settings")}
         <ThemeToggle />
       </nav>

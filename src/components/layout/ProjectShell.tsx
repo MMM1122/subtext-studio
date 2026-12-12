@@ -7,6 +7,7 @@ import {
   Download,
   FileText,
   Grid3x3,
+  Landmark,
   Library,
   Lightbulb,
   Maximize2,
@@ -198,6 +199,12 @@ export function ProjectShell({ children }: { children: ReactNode }) {
                   <Link href="/library" title="Library" className="flex h-9 items-center gap-3 rounded-md px-2.5 text-sm text-muted hover:bg-surface hover:text-ink">
                     <Library size={16} />
                     <span className={cn(sidebarCollapsed ? "sr-only" : "sr-only md:not-sr-only")}>Library</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/philosophy" title="Philosophy Lab" className="flex h-9 items-center gap-3 rounded-md px-2.5 text-sm text-muted hover:bg-surface hover:text-ink">
+                    <Landmark size={16} />
+                    <span className={cn(sidebarCollapsed ? "sr-only" : "sr-only md:not-sr-only")}>Philosophy Lab</span>
                   </Link>
                 </li>
                 <li>

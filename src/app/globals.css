@@ -34,6 +34,9 @@
   --editor-line-height: 1.9;
   --editor-width: 720px;
 
+  --gold: #b49a65;
+  --sage: #8d9d8b;
+
   color-scheme: light;
 }
 
@@ -72,6 +75,8 @@
   --color-accent-ink: var(--accent-ink);
   --color-danger: var(--danger);
   --color-warn: var(--warn);
+  --color-gold: var(--gold);
+  --color-sage: var(--sage);
   --font-serif: var(--font-serif-stack);
   --font-sans: var(--font-sans-stack);
   --font-mono: var(--font-mono-stack);
@@ -228,4 +233,51 @@ body {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* ---------- Philosophy Lab palette (scoped) ----------
+ * Forest #243D32 · Charcoal #181C1A · Ivory #F4EFE5 · Antique gold #B49A65 · Sage #8D9D8B
+ */
+.phil {
+  --bg: #f4efe5;
+  --surface: #ece5d6;
+  --surface-2: #e2d9c6;
+  --ink: #181c1a;
+  --muted: #56625a;
+  --line: #d5cab4;
+  --accent: #243d32;
+  --accent-ink: #243d32;
+  --gold: #8a723f;
+  --sage: #8d9d8b;
+  --danger: #9a4f42;
+  --warn: #8a6a2c;
+  background: var(--bg);
+  color: var(--ink);
+}
+.dark .phil {
+  --bg: #181c1a;
+  --surface: #1f2522;
+  --surface-2: #27302b;
+  --ink: #f4efe5;
+  --muted: #a6b0a3;
+  --line: #34403a;
+  --accent: #8d9d8b;
+  --accent-ink: #c9b27f;
+  --gold: #b49a65;
+  --sage: #8d9d8b;
+  --danger: #cf8c7f;
+  --warn: #c8a970;
+}
+.phil .phil-rule {
+  border-color: color-mix(in srgb, var(--gold) 45%, var(--line));
+}
+.phil .phil-prose {
+  line-height: 1.7;
+  font-size: 15px;
+}
+.phil .phil-kicker {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
 }

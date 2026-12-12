@@ -91,6 +91,16 @@ Heavy modules (editor, React Flow, Recharts, AI panel) are loaded with `next/dyn
 - AI requests require `consent: true`, are size-limited and validated, and the response is displayed as a suggestion — never auto-applied.
 - Basic security headers are set in `next.config.ts`.
 
+## Philosophy Lab
+
+A self-contained module under `/philosophy` that reuses the same stack (Next.js routes, Dexie + `useLiveQuery`, React Flow, Radix primitives, zod, Tailwind tokens).
+
+- `features/philosophy/content/*` — curated, bilingual, clearly labelled seed content (frameworks, matrix, debates, sources, decision lenses, seed graph). Static data, tree-shaken per route.
+- `features/philosophy/logic.ts` — pure functions: bilingual search, debate assembly, decision readings, version diffs, node analysis.
+- `lib/philosophy/db.ts` — a **separate** IndexedDB database (`subtext-philosophy`) so private reflections stay out of project backups and the manuscript schema needs no migration. `repo.ts` owns all writes (cascade on node delete, idempotent seeding in one transaction); `export.ts` handles zod-validated JSON import/export and Markdown.
+- `stores/philosophy.ts` — the EN / 中文 display preference.
+- The lab's palette (forest, charcoal, ivory, antique gold, sage) is scoped by a `.phil` wrapper that overrides the same CSS variables, so light/dark mode and every shared component work unchanged.
+
 ## Extending
 
 - **Supabase / cloud sync:** repositories are the only write path; a sync layer can wrap them or replicate Dexie tables. The backup format is already a portable project document.
