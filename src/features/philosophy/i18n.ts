@@ -42,7 +42,7 @@ export const VOICE_HINTS: Record<Voice, L> = {
 
 export const GENRE_LABELS: Record<Genre, L> = {
   treatise: l("Philosophical treatise", "哲学论著"),
-  "philosophical-literature": l("Philosophy & philosophical fiction", "哲学与哲学性虚构"),
+  "philosophical-literature": l("Philosophy & fiction", "哲学与小说"),
   "essay-memoir": l("Essay-memoir", "随笔式回忆录"),
   "philosophical-essay": l("Philosophical essay", "哲学随笔"),
   novel: l("Novel", "小说"),
@@ -67,6 +67,7 @@ export const BASIS_LABELS: Record<Basis, L> = {
 export const SOURCE_TYPE_LABELS: Record<SourceType, L> = {
   primary: l("Primary source", "原始文献"),
   academic: l("Academic interpretation", "学术诠释"),
+  commentary: l("Criticism & biography", "评论与传记"),
   "author-affiliated": l("Author-affiliated", "作者关联机构"),
   generated: l("Generated analysis", "生成的分析"),
 };

@@ -5,6 +5,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   BookMarked,
   Brain,
+  Menu as MenuIcon,
+  ChevronRight,
+  LibraryBig,
+  ShieldCheck,
   Columns3,
   Download,
   FileText,
@@ -12,7 +16,7 @@ import {
   Landmark,
   Library,
   MessagesSquare,
-  MoreHorizontal,
+  ChevronDown,
   Scale,
   Sprout,
   Upload,
@@ -50,7 +54,10 @@ function LangToggle() {
           role="radio"
           aria-checked={lang === l}
           onClick={() => setLang(l)}
-          className={cn("h-6 whitespace-nowrap rounded px-2 text-[11.5px] transition-colors", lang === l ? "bg-accent text-bg" : "text-muted hover:text-ink")}
+          className={cn(
+            "h-6 whitespace-nowrap rounded px-2 text-[11.5px] transition-colors",
+            lang === l ? "bg-accent text-bg" : "text-muted hover:text-ink",
+          )}
         >
           {l === "en" ? "EN" : "中文"}
         </button>
@@ -80,18 +87,35 @@ function ExportMenu() {
     <>
       <Menu>
         <MenuTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label={t("export")} title={t("export")}>
-            <MoreHorizontal size={16} />
+          <Button variant="ghost" size="sm" aria-label={t("export")} title={t("export")}>
+            <Download size={16} />
+            <span className="hidden sm:inline">{t("export")}</span>
+            <ChevronDown size={12} />
           </Button>
         </MenuTrigger>
         <MenuContent>
           <MenuItem
             icon={<Download size={14} />}
-            onSelect={async () => downloadFile(`philosophy-lab-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(await exportLab(), null, 2), "application/json")}
+            onSelect={async () =>
+              downloadFile(
+                `philosophy-lab-${new Date().toISOString().slice(0, 10)}.json`,
+                JSON.stringify(await exportLab(), null, 2),
+                "application/json",
+              )
+            }
           >
             {t("exportJson")}
           </MenuItem>
-          <MenuItem icon={<FileText size={14} />} onSelect={async () => downloadFile(`philosophy-lab-${new Date().toISOString().slice(0, 10)}.md`, await labMarkdown(lang), "text/markdown;charset=utf-8")}>
+          <MenuItem
+            icon={<FileText size={14} />}
+            onSelect={async () =>
+              downloadFile(
+                `philosophy-lab-${new Date().toISOString().slice(0, 10)}.md`,
+                await labMarkdown(lang),
+                "text/markdown;charset=utf-8",
+              )
+            }
+          >
             {t("exportMd")}
           </MenuItem>
           <MenuSeparator />
@@ -147,6 +171,7 @@ function ExportMenu() {
 
 export function PhilosophyShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
   const { t, lang } = useT();
   const active = (slug: string) => (slug ? pathname.startsWith(`/philosophy/${slug}`) : pathname === "/philosophy");
   const current = PHIL_SECTIONS.find((s) => s.slug && active(s.slug)) ?? PHIL_SECTIONS[0];
@@ -159,50 +184,77 @@ export function PhilosophyShell({ children }: { children: ReactNode }) {
     };
   }, [current.key, lang, t]);
 
-  return (
-    <div className="phil flex h-dvh flex-col overflow-hidden">
-      <header className="phil-rule flex h-12 shrink-0 items-center gap-3 border-b px-4">
-        <Link href="/library" className="serif hidden whitespace-nowrap text-[16px] tracking-wide text-ink sm:inline" title="Subtext Studio">
-          Subtext <span className="text-gold">Studio</span>
+  const sectionLink = (section: typeof current) => (
+    <Link
+      key={section.key}
+      href={section.slug ? `/philosophy/${section.slug}` : "/philosophy"}
+      aria-current={active(section.slug) ? "page" : undefined}
+      onClick={() => setMenuOpen(false)}
+      className="lab-nav-item"
+    >
+      <section.icon size={18} strokeWidth={1.6} />
+      {t(section.key)}
+    </Link>
+  );
+  const navigation = (
+    <nav aria-label={t("labName")} className="lab-navigation">
+      <Link className="studio-wordmark" href="/library">
+        <Landmark size={27} strokeWidth={1.4} />
+        <span>Subtext Studio</span>
+      </Link>
+      <p>{lang === "zh" ? "探索" : "Explore"}</p>
+      {PHIL_SECTIONS.slice(0, 4).map(sectionLink)}
+      <p>{lang === "zh" ? "个人工作区" : "Personal workspace"}</p>
+      {PHIL_SECTIONS.slice(4, 8).map(sectionLink)}
+      <div className="lab-nav-end">
+        {sectionLink(PHIL_SECTIONS[8])}
+        <Link href="/library" className="lab-nav-item">
+          <LibraryBig size={18} strokeWidth={1.6} />
+          {lang === "zh" ? "我的文稿" : "Manuscripts"}
         </Link>
-        <span className="hidden text-line sm:inline">/</span>
-        <Link href="/philosophy" className="serif min-w-0 truncate whitespace-nowrap text-[15px] text-ink">
-          {t("labName")}
-        </Link>
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
-          <LangToggle />
-          <ExportMenu />
-          <ThemeToggle />
+        <div className="lab-storage">
+          <ShieldCheck size={15} />
+          {lang === "zh" ? "仅保存在本浏览器中" : "Stored in this browser"}
         </div>
-      </header>
-      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        <nav aria-label={t("labName")} className="phil-rule shrink-0 border-b bg-surface/50 md:w-56 md:border-b-0 md:border-r md:py-4">
-          <ul className="flex gap-0.5 overflow-x-auto px-2 py-1.5 md:flex-col md:overflow-visible md:py-0">
-            {PHIL_SECTIONS.map((s) => {
-              const on = active(s.slug);
-              const Icon = s.icon;
-              return (
-                <li key={s.key} className="shrink-0">
-                  <Link
-                    href={s.slug ? `/philosophy/${s.slug}` : "/philosophy"}
-                    aria-current={on ? "page" : undefined}
-                    className={cn(
-                      "flex h-9 items-center gap-2.5 whitespace-nowrap rounded-md px-2.5 text-[13.5px] transition-colors",
-                      on ? "bg-surface-2 text-ink" : "text-muted hover:bg-surface hover:text-ink",
-                    )}
-                  >
-                    <Icon size={15} className={on ? "text-gold" : undefined} />
-                    {t(s.key)}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-        <main id="phil-main" className="min-h-0 flex-1 overflow-y-auto">
+      </div>
+    </nav>
+  );
+
+  return (
+    <div className="phil flex h-dvh overflow-hidden">
+      <aside className="lab-rail">{navigation}</aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="lab-toolbar">
+          <Button
+            size="icon"
+            variant="ghost"
+            className="md:hidden"
+            aria-label={lang === "zh" ? "打开导航" : "Open navigation"}
+            onClick={() => setMenuOpen(true)}
+          >
+            <MenuIcon size={20} />
+          </Button>
+          <Link href="/library" className="hidden items-center gap-2 hover:underline md:flex">
+            <LibraryBig size={16} />
+            Subtext Studio
+          </Link>
+          <ChevronRight size={13} className="hidden md:block" />
+          <Link href="/philosophy" className="min-w-0 truncate font-medium text-ink">
+            {t("labName")}
+          </Link>
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
+            <LangToggle />
+            <ExportMenu />
+            <ThemeToggle />
+          </div>
+        </header>
+        <main id="phil-main" key={pathname} className="min-h-0 min-w-0 flex-1 overflow-y-auto">
           {children}
         </main>
       </div>
+      <Dialog open={menuOpen} onOpenChange={setMenuOpen} title={lang === "zh" ? "导航" : "Navigation"}>
+        <div className="lab-mobile-menu">{navigation}</div>
+      </Dialog>
     </div>
   );
 }

@@ -13,6 +13,7 @@ import type {
   DecisionScenario,
   Framework,
   FrameworkId,
+  Genre,
   L,
   Lang,
   MatrixDimension,
@@ -26,57 +27,63 @@ import { BELIEF_STATUSES, VIEW_KEYS } from "./types";
 export interface SearchHit {
   frameworkId: FrameworkId;
   section: string;
+  anchor?: string;
   text: string;
 }
 
 /** Flatten a framework into labelled text passages (both languages are searchable). */
-export function frameworkPassages(f: Framework, lang: Lang): { section: string; text: string; alt: string }[] {
-  const out: { section: string; text: string; alt: string }[] = [];
+export function frameworkPassages(f: Framework, lang: Lang) {
+  const out: Array<{ section: string; text: string; alt: string; anchor?: string }> = [];
   const other: Lang = lang === "en" ? "zh" : "en";
-  const push = (section: L, v: L) => out.push({ section: tr(section, lang), text: tr(v, lang), alt: tr(v, other) });
+  const push = (label: L, v: L, anchor?: string) => {
+    out.push({ section: tr(label, lang), text: tr(v, lang), alt: tr(v, other), anchor });
+  };
   push(UI.overview, f.summary);
-  f.context.forEach((v) => push(UI.s_context, v));
-  f.problems.forEach((v) => push(UI.s_problems, v));
+  f.context.forEach((v) => push(UI.s_context, v, "context"));
+  f.problems.forEach((v) => push(UI.s_problems, v, "problems"));
   f.concepts.forEach((c) => {
-    push(UI.s_concepts, c.term);
-    push(UI.s_concepts, c.definition);
+    push(UI.s_concepts, c.term, "concepts");
+    push(UI.s_concepts, c.definition, "concepts");
   });
-  f.assumptions.forEach((v) => push(UI.s_assumptions, v));
+  f.assumptions.forEach((v) => push(UI.s_assumptions, v, "assumptions"));
   f.arguments.forEach((a) => {
-    push(UI.s_arguments, a.title);
-    a.premises.forEach((p) => push(UI.s_arguments, p));
-    push(UI.s_arguments, a.conclusion);
+    push(UI.s_arguments, a.title, "arguments");
+    a.premises.forEach((p) => push(UI.s_arguments, p, "arguments"));
+    push(UI.s_arguments, a.conclusion, "arguments");
   });
-  VIEW_KEYS.forEach((k) => push(VIEW_LABELS[k], f.views[k].text));
-  f.tensions.forEach((v) => push(UI.s_tensions, v));
-  f.criticisms.forEach((c) => push(UI.s_criticisms, c.text));
+  VIEW_KEYS.forEach((k) => push(VIEW_LABELS[k], f.views[k].text, "views"));
+  f.tensions.forEach((v) => push(UI.s_tensions, v, "tensions"));
+  f.criticisms.forEach((c) => push(UI.s_criticisms, c.text, "criticisms"));
   f.misunderstandings.forEach((m) => {
-    push(UI.s_misunderstandings, m.myth);
-    push(UI.s_misunderstandings, m.correction);
+    push(UI.s_misunderstandings, m.myth, "misunderstandings");
+    push(UI.s_misunderstandings, m.correction, "misunderstandings");
   });
-  f.applications.forEach((v) => push(UI.s_applications, v));
-  f.openQuestions.forEach((v) => push(UI.s_open, v));
+  f.applications.forEach((v) => push(UI.s_applications, v, "applications"));
+  f.openQuestions.forEach((v) => push(UI.s_open, v, "open"));
   return out;
 }
 
-export function searchLibrary(query: string, lang: Lang, limit = 60): SearchHit[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
-  const terms = q.split(/\s+/).filter(Boolean);
-  const hits: SearchHit[] = [];
+export function searchLibrary(query: string, lang: Lang, limit = 60, genre: Genre | "all" = "all"): SearchHit[] {
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!terms.length || limit <= 0) return [];
+  const readings: SearchHit[] = [];
+  const passages: SearchHit[] = [];
   for (const f of FRAMEWORK_LIST) {
+    if (genre !== "all" && f.genre !== genre) continue;
     const head = `${f.thinker.en} ${f.thinker.zh} ${f.works.en} ${f.works.zh}`.toLowerCase();
+    // A term like "will" can be both part of a title and a concept.
+    const headerMatch = terms.every((term) => head.includes(term));
+    if (headerMatch) readings.push({ frameworkId: f.id, section: tr(UI.overview, lang), text: tr(f.works, lang) });
+    if (passages.length >= limit) continue;
     for (const p of frameworkPassages(f, lang)) {
-      const hay = `${p.text} ${p.alt} ${head}`.toLowerCase();
-      const body = `${p.text} ${p.alt}`.toLowerCase();
-      // every term must match; at least one must match the passage itself (not only the header)
-      if (terms.every((t) => hay.includes(t)) && terms.some((t) => body.includes(t))) {
-        hits.push({ frameworkId: f.id, section: p.section, text: p.text });
-        if (hits.length >= limit) return hits;
+      const hay = `${p.text} ${p.alt} ${headerMatch ? "" : head}`.toLowerCase();
+      if (terms.every((term) => hay.includes(term))) {
+        passages.push({ frameworkId: f.id, section: p.section, text: p.text, anchor: p.anchor });
+        if (passages.length >= limit) break;
       }
     }
   }
-  return hits;
+  return [...readings, ...passages].slice(0, limit);
 }
 
 /* ---------------- Matrix ---------------- */

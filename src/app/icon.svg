@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#292B27"/><text x="32" y="44" font-family="Georgia, serif" font-size="34" text-anchor="middle" fill="#A3B19A">S</text><rect x="18" y="50" width="28" height="2" fill="#A3B19A" opacity=".6"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="12" fill="#243D32"/>
+  <g stroke="#DBC28C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M10 21 32 10l22 11H10Z"/>
+    <path d="M16 29v15m11-15v15m10-15v15m11-15v15M10 52h44"/>
+  </g>
+</svg>

@@ -57,16 +57,16 @@ export function DebateStudio() {
       title={t("debate")}
       intro={
         zh
-          ? "选择一个辩题和至少两个框架。每场辩论按七步展开：立场、假设、支持论证、反驳、可能的再反驳、未解决的问题、个人反思。"
-          : "Choose a topic and at least two frameworks. Each debate unfolds in seven steps: position, assumptions, supporting argument, counterargument, possible rebuttal, unresolved issue and personal reflection."
+          ? "选择一个问题和至少两个框架。推敲各方论证与反驳，再写下你的回应。"
+          : "Choose a question and at least two frameworks. Follow the arguments and objections, then write your response."
       }
     >
       <Notice className="mb-5">
         {zh
           ? "这些是对各框架可能如何回答的原创重构，不是引文，也不代表真实的历史言论或对话。文学作品中的立场标明来自人物或叙事。"
-          : "These are original reconstructions of how each framework might answer — not quotations, and not authentic historical speech or dialogue. Positions drawn from novels are marked as coming from characters or the narrative."}
+          : "The lab reconstructs each position in its own words. Labels distinguish fictional viewpoints from philosophical arguments."}
       </Notice>
-      <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
+      <div className="debate-board grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
         <div role="radiogroup" aria-label={zh ? "辩题" : "Debate topic"} className="space-y-1.5">
           {DEBATE_TOPICS.map((d) => (
             <button
@@ -92,11 +92,11 @@ function DebateBoard({ topicId }: { topicId: string }) {
   const zh = lang === "zh";
   if (record === undefined) return <Loading />;
   const topic = DEBATE_BY_ID[topicId];
-  const fw = record?.frameworks?.length ? record.frameworks : DEFAULT_FW;
+  const fw = record?.frameworks ?? DEFAULT_FW;
   const debate = assembleDebate(topicId, fw);
 
   return (
-    <div className="min-w-0 space-y-5">
+    <div className="debate-content min-w-0 space-y-5">
       <h2 className="serif text-[26px] leading-tight text-ink">{tl(topic.question)}</h2>
       <FrameworkPicker value={fw} onChange={(v) => void saveDebate(topicId, { frameworks: v })} label={zh ? "参与辩论的框架（至少两个）" : "Frameworks in the debate (two or more)"} />
       {!debate ? (

@@ -55,7 +55,7 @@ End-to-end workflow tests (Playwright, Python) are in [`e2e/`](e2e) — see [TES
 - **Browser storage can be lost.** Clearing site data, private/incognito windows, some privacy extensions, switching browser profiles or devices, or the browser evicting storage under disk pressure will make your projects unavailable. Settings → *Request persistent storage* lowers (but does not remove) the eviction risk.
 - **Back up regularly.** Each project's menu → *Export backup (.json)* produces a complete, human-readable backup (all chapters, snapshots, characters, timelines, knowledge records, notes). Settings → *Export all projects* exports the whole library.
 - **Restore** with Library → *Import backup*. Imports are validated, re-keyed with fresh ids and added as a **new** project — existing projects are never overwritten.
-- **Philosophy Lab** data (reflections, decisions, beliefs, your graph edits) lives in a separate local database, `subtext-philosophy`, and is never part of project backups. Export it from the lab's ⋯ menu as JSON (re-importable) or Markdown.
+- **Philosophy Lab** keeps reflections, decisions, beliefs, and graph edits in a separate local database, `subtext-philosophy`. Use **Export** in the lab header to save a JSON backup or Markdown notes. Project backups exclude lab data.
 - Manuscripts can also be exported as **Markdown** or **plain text** at any time. No lock-in.
 
 ## Optional AI configuration
