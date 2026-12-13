@@ -95,13 +95,13 @@ describe("curated content integrity", () => {
     }
   });
 
-  it("debates cover all seven topics for every framework", () => {
-    expect(DEBATE_TOPICS).toHaveLength(7);
+  it("debates cover all ten topics for every framework", () => {
+    expect(DEBATE_TOPICS).toHaveLength(10);
     for (const t of DEBATE_TOPICS) {
       expect(filled(t.question) && filled(t.unresolved)).toBe(true);
       for (const f of FRAMEWORK_IDS) {
         const p = t.positions[f];
-        for (const v of [p.position, p.assumptions, p.argument, p.rebuttal]) expect(filled(v), `${t.id}/${f}`).toBe(true);
+        for (const v of [p.position, p.assumptions, p.argument, p.rebuttal, p.definitions!, p.limitation!]) expect(v && filled(v), `${t.id}/${f}`).toBe(true);
       }
     }
   });
@@ -134,8 +134,9 @@ describe("pure logic", () => {
     expect(searchLibrary("", "en")).toEqual([]);
   });
 
-  it("assembles a debate with opposing counterarguments and requires two frameworks", () => {
-    expect(assembleDebate("suffering-growth", ["nietzsche"])).toBeNull();
+  it("assembles a debate with opposing counterarguments (single framework draws from the library)", () => {
+    expect(assembleDebate("suffering-growth", [])).toBeNull();
+    expect(assembleDebate("suffering-growth", ["nietzsche"])!.columns[0].counter).not.toBeNull();
     const d = assembleDebate("suffering-growth", ["nietzsche", "rand", "camus"])!;
     expect(d.columns).toHaveLength(3);
     const n = d.columns.find((c) => c.frameworkId === "nietzsche")!;

@@ -21,6 +21,15 @@ import {
   EDGE_KINDS,
   FRAMEWORK_IDS,
   NODE_KINDS,
+  BELIEF_LINK_KINDS,
+  DEFINITION_PERSPECTIVES,
+  HYPOTHESIS_STATUSES,
+  LINK_KINDS,
+  NOTE_STANCES,
+  PROPOSITION_FIELDS,
+  PROPOSITION_STATUSES,
+  RQ_STATUSES,
+  SCHEMA_STAGES,
   REFLECTION_CATEGORIES,
   TIMELINE_KINDS,
   UNCERTAINTY_LEVELS,
@@ -31,6 +40,16 @@ export const PHIL_EXPORT_FORMAT = "subtext-philosophy-lab";
 
 export async function exportLab() {
   const db = getPhilDB();
+  const [notes, docs, propositions, questions, definitions, snapshots, experiments, beliefLinks] = await Promise.all([
+    db.notes.toArray(),
+    db.docs.toArray(),
+    db.propositions.orderBy("order").toArray(),
+    db.questions.orderBy("order").toArray(),
+    db.definitions.toArray(),
+    db.snapshots.orderBy("createdAt").toArray(),
+    db.experiments.toArray(),
+    db.beliefLinks.toArray(),
+  ]);
   const [nodes, edges, timeline, reflections, decisions, beliefs, versions, debates] = await Promise.all([
     db.nodes.toArray(),
     db.edges.toArray(),
@@ -45,7 +64,7 @@ export async function exportLab() {
     format: PHIL_EXPORT_FORMAT,
     schemaVersion: PHIL_SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
-    data: { nodes, edges, timeline, reflections, decisions, beliefs, versions, debates },
+    data: { nodes, edges, timeline, reflections, decisions, beliefs, versions, debates, notes, docs, propositions, questions, definitions, snapshots, experiments, beliefLinks },
   };
 }
 
@@ -115,12 +134,19 @@ const decisionS = z.object({
   opportunityCosts: z.string(),
   frameworkNotes: z.partialRecord(fwId, z.string()),
   synthesis: z.string(),
+  interest: z.string().optional(),
+  autonomy: z.string().optional(),
+  harm: z.string().optional(),
+  shortTerm: z.string().optional(),
+  longTerm: z.string().optional(),
+  counterfactual: z.string().optional(),
   createdAt: ts,
   updatedAt: ts,
 });
 const beliefS = z.object({
   id: z.string(),
   kind: z.enum(BELIEF_KINDS),
+  stage: z.enum(SCHEMA_STAGES).optional(),
   text: z.string(),
   status: z.enum(BELIEF_STATUSES),
   frameworks: z.array(fwId),
@@ -132,10 +158,66 @@ const beliefS = z.object({
 const versionS = z.object({ id: z.string(), label: z.string(), note: z.string(), items: z.array(beliefS), createdAt: ts });
 const debateS = z.object({ id: z.string(), frameworks: z.array(fwId), reflection: z.string(), updatedAt: ts });
 
+const linkS = z.object({ kind: z.enum(LINK_KINDS), ref: z.string() });
+const noteS = z.object({ id: z.string(), text: z.string(), stance: z.enum(NOTE_STANCES).nullable().optional(), updatedAt: ts });
+const docS = z.object({ id: z.string(), data: z.unknown(), updatedAt: ts });
+const propositionS = z.object({
+  id: z.string(),
+  code: z.string(),
+  statement: z.string(),
+  statementZh: z.string().optional(),
+  fields: z.partialRecord(z.enum(PROPOSITION_FIELDS), z.string()),
+  status: z.enum(PROPOSITION_STATUSES),
+  history: z.array(z.object({ status: z.enum(PROPOSITION_STATUSES), at: ts, note: z.string().optional() })),
+  links: z.array(linkS),
+  userOriginated: z.boolean(),
+  seed: z.boolean().optional(),
+  order: z.number(),
+  createdAt: ts,
+  updatedAt: ts,
+});
+const questionS = z.object({
+  id: z.string(),
+  code: z.string(),
+  text: z.string(),
+  textZh: z.string().optional(),
+  notes: z.string(),
+  priority: z.number(),
+  status: z.enum(RQ_STATUSES),
+  links: z.array(linkS),
+  seed: z.boolean().optional(),
+  order: z.number(),
+  createdAt: ts,
+  updatedAt: ts,
+});
+const definitionS = z.object({ id: z.string(), conceptId: z.string(), text: z.string(), perspective: z.enum(DEFINITION_PERSPECTIVES), source: z.string(), createdAt: ts, updatedAt: ts });
+const snapshotS = z.object({ id: z.string(), entity: z.enum(["reflection", "proposition", "experiment"]), entityId: z.string(), label: z.string(), data: z.unknown(), createdAt: ts });
+const experimentS = z.object({
+  id: z.string(),
+  title: z.string(),
+  design: z.enum(["between", "within", "factorial", "longitudinal", "esm", "bayesian"]),
+  rqIds: z.array(z.string()),
+  hypotheses: z.array(z.object({ id: z.string(), text: z.string(), status: z.enum(HYPOTHESIS_STATUSES) })),
+  fields: z.record(z.string(), z.string()),
+  createdAt: ts,
+  updatedAt: ts,
+});
+const beliefLinkS = z.object({ id: z.string(), source: z.string(), target: z.string(), kind: z.enum(BELIEF_LINK_KINDS), createdAt: ts });
+const v2 = <T extends z.ZodTypeAny>(s: T) => z.array(s).default([]);
+
+/** Accepts v1 exports (v2 tables default to empty) and v2 exports. */
 export const labExportSchema = z.object({
   format: z.literal(PHIL_EXPORT_FORMAT),
   schemaVersion: z.number().int().min(1).max(PHIL_SCHEMA_VERSION),
   data: z.object({
+    notes: v2(noteS),
+    docs: v2(docS),
+    propositions: v2(propositionS),
+    questions: v2(questionS),
+    definitions: v2(definitionS),
+    snapshots: v2(snapshotS),
+    experiments: v2(experimentS),
+    beliefLinks: v2(beliefLinkS),
     nodes: z.array(nodeS),
     edges: z.array(edgeS),
     timeline: z.array(timelineS),
@@ -165,6 +247,8 @@ export async function importLab(raw: unknown, mode: "merge" | "replace" = "merge
     const dangling = (await db.edges.toArray()).filter((e) => !ids.has(e.source) || !ids.has(e.target)).map((e) => e.id);
     if (dangling.length) await db.edges.bulkDelete(dangling);
     if (data.nodes.length) await db.meta.put({ id: "networkSeeded", value: Date.now() });
+    if (data.propositions.length) await db.meta.put({ id: "propositionsSeeded", value: Date.now() });
+    if (data.questions.length) await db.meta.put({ id: "questionsSeeded", value: Date.now() });
   });
   return Object.fromEntries(PHIL_TABLES.map((t) => [t, data[t].length])) as Record<(typeof PHIL_TABLES)[number], number>;
 }
@@ -178,7 +262,39 @@ export async function labMarkdown(lang: Lang): Promise<string> {
   const L = (v: { en: string; zh: string }) => tr(v, lang);
   const out: string[] = [`# ${L(UI.labTitle)}`, `_${L(UI.labSubtitle)}_`, "", `> ${L(UI.privacy)}`, ""];
 
-  out.push(`## ${L(UI.builder)}`, "");
+  out.push(`## ${L(UI.builder)} — ${lang === "zh" ? "命题" : "Propositions"}`, "");
+  if (!data.propositions.length) out.push("—", "");
+  for (const p of data.propositions) {
+    out.push(`### P${p.code} [${p.status}]`, "", `> ${lang === "zh" && p.statementZh ? p.statementZh : p.statement}`, "");
+    for (const [k, v] of Object.entries(p.fields)) if (v?.trim()) out.push(`- **${k}:** ${v.trim()}`);
+    if (p.history.length > 1) out.push(`- _history:_ ${p.history.map((h) => `${h.status} (${new Date(h.at).toISOString().slice(0, 10)})`).join(" → ")}`);
+    if (p.links.length) out.push(`- _links:_ ${p.links.map((k) => `${k.kind}:${k.ref}`).join(", ")}`);
+    out.push("");
+  }
+
+  out.push(`## ${L(UI.research)}`, "");
+  for (const q of data.questions) out.push(`- **${q.code}** (P${q.priority}, ${q.status}) ${lang === "zh" && q.textZh ? q.textZh : q.text}${q.notes.trim() ? `\n  - ${q.notes.trim()}` : ""}`);
+  for (const x of data.experiments) {
+    out.push("", `### ${blank(x.title)} (${x.design})`, "");
+    for (const h of x.hypotheses) out.push(`- ${h.text} — _${h.status}_`);
+    for (const [k, v] of Object.entries(x.fields)) if (v.trim() && k !== "dvs" && k !== "confounders") out.push(`- **${k}:** ${v.trim()}`);
+  }
+  out.push("");
+
+  if (data.definitions.length) {
+    out.push(`## ${lang === "zh" ? "我的概念定义" : "My concept definitions"}`, "");
+    for (const d of data.definitions) out.push(`- **${d.conceptId}** (${d.perspective}): ${d.text}${d.source.trim() ? ` — _${d.source.trim()}_` : ""}`);
+    out.push("");
+  }
+
+  const notes = data.notes.filter((n) => n.text.trim() || n.stance);
+  if (notes.length) {
+    out.push(`## ${lang === "zh" ? "笔记与“我的思想”" : "Notes & My Philosophy entries"}`, "");
+    for (const n of notes) out.push(`- \`${n.id}\`${n.stance ? ` [${n.stance}]` : ""}: ${n.text.trim() || "—"}`);
+    out.push("");
+  }
+
+  out.push(`## ${L(UI.builder)} — ${lang === "zh" ? "信念体系" : "Belief system"}`, "");
   if (!data.beliefs.length) out.push("—", "");
   for (const b of data.beliefs) {
     const fw = b.frameworks.map((f) => L(FRAMEWORKS[f].thinker)).join(", ");
@@ -207,7 +323,9 @@ export async function labMarkdown(lang: Lang): Promise<string> {
     out.push(`### ${blank(d.title)}`, "", `**Context:** ${blank(d.context)}`, "");
     out.push(`**Actions:**`, ...(d.actions.length ? d.actions.map((a) => `- ${a}`) : ["—"]), "");
     out.push(`**Constraints:** ${blank(d.constraints)}`, `**Values:** ${blank(d.values)}`, `**Uncertainties:** ${blank(d.uncertainties)}`);
-    out.push(`**Expected consequences:** ${blank(d.consequences)}`, `**Opportunity costs:** ${blank(d.opportunityCosts)}`, "");
+    out.push(`**Expected consequences:** ${blank(d.consequences)}`, `**Opportunity costs:** ${blank(d.opportunityCosts)}`);
+    out.push(`**Interest:** ${blank(d.interest ?? "")}`, `**Autonomy:** ${blank(d.autonomy ?? "")}`, `**Potential harm:** ${blank(d.harm ?? "")}`);
+    out.push(`**Short-term:** ${blank(d.shortTerm ?? "")}`, `**Long-term:** ${blank(d.longTerm ?? "")}`, `**Counterfactual:** ${blank(d.counterfactual ?? "")}`, "");
     for (const [f, note] of Object.entries(d.frameworkNotes)) if (note?.trim()) out.push(`- _${L(FRAMEWORKS[f as keyof typeof FRAMEWORKS].thinker)}:_ ${note.trim()}`);
     out.push("", `**Synthesis:** ${blank(d.synthesis)}`, "");
   }

@@ -267,5 +267,5 @@ export const nietzsche: Framework = {
     l("Is it morally acceptable to affirm all suffering, including the suffering of others?", "肯定一切苦难，包括他人的苦难，在道德上是否可接受？"),
     l("Is a life of self-overcoming compatible with peace?", "自我超越的生活与内心的平静能否相容？"),
   ],
-  referenceIds: ["sep-nietzsche", "gut-zarathustra", "gut-gayscience", "gut-bge", "kaufmann-nietzsche", "reginster-affirmation", "leiter-morality"],
+  referenceIds: ["sep-nietzsche", "gut-zarathustra", "gut-gayscience", "gut-bge", "gut-genealogy", "kaufmann-nietzsche", "reginster-affirmation", "leiter-morality"],
 };

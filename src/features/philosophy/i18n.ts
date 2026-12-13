@@ -75,9 +75,14 @@ export const NODE_KIND_LABELS: Record<NodeKind, L> = {
   philosopher: l("Philosopher / author", "哲学家/作者"),
   book: l("Book", "书籍"),
   concept: l("Concept", "概念"),
+  assumption: l("Assumption", "假设"),
   argument: l("Argument", "论证"),
-  question: l("Question", "问题"),
+  counterargument: l("Counterargument", "反论证"),
+  question: l("Research question", "研究问题"),
   belief: l("Personal belief", "个人信念"),
+  experience: l("Experience", "经验"),
+  paper: l("Academic paper", "学术论文"),
+  model: l("Mathematical model", "数学模型"),
 };
 
 export const EDGE_KIND_LABELS: Record<EdgeKind, L> = {
@@ -87,6 +92,8 @@ export const EDGE_KIND_LABELS: Record<EdgeKind, L> = {
   influence: l("Historical influence", "历史影响"),
   similarity: l("Conceptual similarity", "概念相似"),
   criticism: l("Criticism", "批评"),
+  causation: l("Hypothesized causation", "假设的因果"),
+  empirical: l("Empirical support", "实证支持"),
   source: l("Wrote / articulates", "著作/阐述"),
 };
 
@@ -98,11 +105,14 @@ export const EDGE_BASIS_LABELS: Record<EdgeBasis, L> = {
 
 export const TIMELINE_KIND_LABELS: Record<TimelineKind, L> = {
   "previous-belief": l("Previous belief", "过去的信念"),
-  influence: l("Book / intellectual influence", "书籍/思想影响"),
+  book: l("Book read", "读过的书"),
+  influence: l("Intellectual influence", "思想影响"),
   question: l("Question raised by reading", "阅读引发的问题"),
   emotion: l("Emotional response", "情绪反应"),
   conflict: l("Conflicting assumption", "冲突的假设"),
-  "new-knowledge": l("New knowledge / experience", "新知识/新经验"),
+  experience: l("Subsequent experience", "后来的经历"),
+  "new-knowledge": l("New knowledge", "新知识"),
+  interpretation: l("Current interpretation", "当前的诠释"),
   "current-belief": l("Current belief", "当前的信念"),
   unresolved: l("Unresolved question", "未解决的问题"),
 };
@@ -112,7 +122,7 @@ export const REFLECTION_LABELS: Record<ReflectionCategory, L> = {
   absurdity: l("Absurdity", "荒诞感"),
   powerlessness: l("Powerlessness", "无力感"),
   loneliness: l("Loneliness", "孤独感"),
-  disorientation: l("Cognitive disorientation", "认知迷失"),
+  disorientation: l("Cognitive disorientation", "认知失序"),
 };
 
 export const REFLECTION_HINTS: Record<ReflectionCategory, L> = {
@@ -161,11 +171,15 @@ export const UI = {
   labName: l("Philosophy Lab", "哲学实验室"),
   overview: l("Overview", "总览"),
   library: l("Philosophy Library", "哲学文库"),
-  matrix: l("Comparative Matrix", "比较矩阵"),
+  matrix: l("Comparative Philosophy", "比较哲学"),
   network: l("Thought Network", "思想网络"),
   reconstruction: l("Cognitive Reconstruction", "认知重建"),
   sandbox: l("Decision Sandbox", "决策沙盘"),
-  builder: l("Personal Philosophy", "个人哲学"),
+  builder: l("My Philosophy", "我的思想"),
+  suffering: l("Construction of Suffering", "痛苦的认知建构"),
+  modeling: l("Mathematical Modeling", "数学建模"),
+  research: l("Research Design", "研究设计"),
+  literature: l("Literature Library", "文献库"),
   debate: l("Debate Studio", "辩论工作室"),
   sources: l("Reading & Sources", "阅读与文献"),
   search: l("Search", "搜索"),
@@ -202,13 +216,15 @@ export const UI = {
   readMore: l("Read framework", "阅读框架"),
   // Library sections
   s_context: l("Historical context", "历史背景"),
+  s_original: l("Original texts", "原始文本"),
   s_problems: l("Central philosophical problems", "核心哲学问题"),
   s_concepts: l("Core concepts and definitions", "核心概念与定义"),
   s_assumptions: l("Fundamental assumptions", "基本假设"),
   s_arguments: l("Logical argument structures", "逻辑论证结构"),
   s_views: l("Views on the great questions", "对重大问题的看法"),
-  s_tensions: l("Internal tensions and limitations", "内部张力与局限"),
+  s_tensions: l("Internal contradictions and limitations", "内部矛盾与局限"),
   s_criticisms: l("Major philosophical criticisms", "主要哲学批评"),
+  s_counter: l("Counterarguments", "反驳与回应"),
   s_misunderstandings: l("Common misunderstandings", "常见误解"),
   s_applications: l("Modern applications", "现代应用"),
   s_open: l("Open philosophical questions", "开放的哲学问题"),

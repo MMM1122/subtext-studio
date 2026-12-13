@@ -98,6 +98,8 @@ A self-contained module under `/philosophy` that reuses the same stack (Next.js 
 - `features/philosophy/content/*` — curated, bilingual, clearly labelled seed content (frameworks, matrix, debates, sources, decision lenses, seed graph). Static data, tree-shaken per route.
 - `features/philosophy/logic.ts` — pure functions: bilingual search, debate assembly, decision readings, version diffs, node analysis.
 - `lib/philosophy/db.ts` — a **separate** IndexedDB database (`subtext-philosophy`) so private reflections stay out of project backups and the manuscript schema needs no migration. `repo.ts` owns all writes (cascade on node delete, idempotent seeding in one transaction); `export.ts` handles zod-validated JSON import/export and Markdown.
+- `features/philosophy/models.ts` — pure S/J/W models (linear, nonlinear, interaction, threshold, Bayesian), sensitivity, seeded synthetic data (mulberry32) and OLS; rendered with KaTeX and Recharts.
+- **Schema v2** (`PHIL_SCHEMA_VERSION = 2`) adds tables only — `notes`, `docs`, `propositions`, `questions`, `definitions`, `snapshots`, `experiments`, `beliefLinks` — so v1 databases upgrade in place. `repo2.ts` owns v2 writes; `useDoc` is a debounced key/value document hook for module state. New seed-network nodes are merged into existing graphs once (`networkSeededV2`). Import accepts v1 and v2 files.
 - `stores/philosophy.ts` — the EN / 中文 display preference.
 - The lab's palette (forest, charcoal, ivory, antique gold, sage) is scoped by a `.phil` wrapper that overrides the same CSS variables, so light/dark mode and every shared component work unchanged.
 

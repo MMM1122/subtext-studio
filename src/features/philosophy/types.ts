@@ -109,17 +109,25 @@ export interface Source {
 
 export const MATRIX_DIMENSIONS = [
   "meaning",
-  "desire",
   "suffering",
+  "desire",
   "happiness",
+  "peacefulness",
   "freedom",
-  "conformity",
+  "autonomy",
   "rationality",
+  "interest",
   "creativity",
   "growth",
-  "responsibility",
+  "individualism",
   "wealth",
+  "conformity",
+  "responsibility",
+  "solitude",
+  "uncertainty",
   "death",
+  "achievement",
+  "society",
 ] as const;
 export type MatrixDimension = (typeof MATRIX_DIMENSIONS)[number];
 
@@ -141,6 +149,9 @@ export interface DebatePosition {
   assumptions: L;
   argument: L;
   rebuttal: L;
+  /** v2 */
+  definitions?: L;
+  limitation?: L;
 }
 
 export interface DebateTopic {
@@ -152,11 +163,24 @@ export interface DebateTopic {
 
 /* ---------------- Thought network ---------------- */
 
-export const NODE_KINDS = ["philosopher", "book", "concept", "argument", "question", "belief"] as const;
+export const NODE_KINDS = [
+  "philosopher",
+  "book",
+  "concept",
+  "assumption",
+  "argument",
+  "counterargument",
+  "question",
+  "belief",
+  "experience",
+  "paper",
+  "model",
+] as const;
 export type NodeKind = (typeof NODE_KINDS)[number];
 
-/** The six analytical edge types, plus "source" (wrote / articulates) for structural links. */
-export const EDGE_KINDS = ["agreement", "contradiction", "complementarity", "influence", "similarity", "criticism", "source"] as const;
+/** Analytical edge types, plus "source" (wrote / articulates) for structural links.
+ * "causation" is a hypothesis; "empirical" claims published empirical support. */
+export const EDGE_KINDS = ["agreement", "contradiction", "complementarity", "influence", "similarity", "criticism", "causation", "empirical", "source"] as const;
 export type EdgeKind = (typeof EDGE_KINDS)[number];
 
 /** documented = attested historically; interpretive = a reading/association; personal = the user's own link. */
@@ -194,11 +218,14 @@ export interface ThoughtEdge {
 
 export const TIMELINE_KINDS = [
   "previous-belief",
+  "book",
   "influence",
   "question",
   "emotion",
   "conflict",
+  "experience",
   "new-knowledge",
+  "interpretation",
   "current-belief",
   "unresolved",
 ] as const;
@@ -253,6 +280,13 @@ export interface DecisionScenario {
   opportunityCosts: string;
   frameworkNotes: Partial<Record<FrameworkId, string>>;
   synthesis: string;
+  /** v2 fields (optional so v1 rows stay valid). */
+  interest?: string;
+  autonomy?: string;
+  harm?: string;
+  shortTerm?: string;
+  longTerm?: string;
+  counterfactual?: string;
   createdAt: number;
   updatedAt: number;
 }
@@ -274,9 +308,15 @@ export type BeliefKind = (typeof BELIEF_KINDS)[number];
 export const BELIEF_STATUSES = ["accepted", "rejected", "uncertain", "revising"] as const;
 export type BeliefStatus = (typeof BELIEF_STATUSES)[number];
 
+/** Stages of the cognitive-schema pipeline (Cognitive Reconstruction §6). */
+export const SCHEMA_STAGES = ["existing", "exposure", "conflict", "deconstruction", "reflection", "reconstruction"] as const;
+export type SchemaStage = (typeof SCHEMA_STAGES)[number];
+
 export interface BeliefItem {
   id: string;
   kind: BeliefKind;
+  /** v2: where the belief sits in the schema pipeline. */
+  stage?: SchemaStage;
   text: string;
   status: BeliefStatus;
   frameworks: FrameworkId[];
@@ -301,4 +341,137 @@ export interface DebateRecord {
   frameworks: FrameworkId[];
   reflection: string;
   updatedAt: number;
+}
+
+/* ---------------- v2: Architecture of Thought ---------------- */
+
+export const NOTE_STANCES = ["agree", "disagree", "question", "revise"] as const;
+export type NoteStance = (typeof NOTE_STANCES)[number];
+
+/**
+ * A personal note keyed by what it annotates, e.g. "matrix:freedom",
+ * "annot:camus:concepts", "lit:loewenstein-1994", "meta:who-defines".
+ */
+export interface PersonalNote {
+  id: string;
+  text: string;
+  stance?: NoteStance | null;
+  updatedAt: number;
+}
+
+/** Free-form JSON state for an interactive tool (causal graph, model params, curves…). */
+export interface DocRecord {
+  id: string;
+  data: unknown;
+  updatedAt: number;
+}
+
+export const PROPOSITION_STATUSES = ["proposed", "investigating", "accepted", "partial", "rejected", "revised", "unresolved"] as const;
+export type PropositionStatus = (typeof PROPOSITION_STATUSES)[number];
+
+export const PROPOSITION_FIELDS = [
+  "definitions",
+  "assumptions",
+  "supporting",
+  "counterarguments",
+  "counterexamples",
+  "concepts",
+  "evidence",
+  "alternatives",
+  "implications",
+  "revised",
+  "uncertainty",
+] as const;
+export type PropositionField = (typeof PROPOSITION_FIELDS)[number];
+
+export const LINK_KINDS = ["framework", "concept", "source", "model", "experiment", "rq", "reflection", "proposition"] as const;
+export type LinkKind = (typeof LINK_KINDS)[number];
+
+export interface ItemLink {
+  kind: LinkKind;
+  ref: string;
+}
+
+export interface Proposition {
+  id: string;
+  code: string;
+  statement: string;
+  statementZh?: string;
+  fields: Partial<Record<PropositionField, string>>;
+  status: PropositionStatus;
+  history: { status: PropositionStatus; at: number; note?: string }[];
+  links: ItemLink[];
+  userOriginated: boolean;
+  seed?: boolean;
+  order: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export const RQ_STATUSES = ["open", "investigating", "answered", "parked"] as const;
+export type RqStatus = (typeof RQ_STATUSES)[number];
+
+export interface ResearchQuestion {
+  id: string;
+  code: string;
+  text: string;
+  textZh?: string;
+  notes: string;
+  priority: number; // 1 (highest) – 5
+  status: RqStatus;
+  links: ItemLink[];
+  seed?: boolean;
+  order: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export const DEFINITION_PERSPECTIVES = ["general", "physical", "psychological", "social"] as const;
+export type DefinitionPerspective = (typeof DEFINITION_PERSPECTIVES)[number];
+
+/** A user-written competing definition of a concept in the Concept Definition Lab. */
+export interface ConceptDefinition {
+  id: string;
+  conceptId: string;
+  text: string;
+  perspective: DefinitionPerspective;
+  source: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** Generic version history: a frozen copy of an entity at a point in time. */
+export interface Snapshot {
+  id: string;
+  entity: "reflection" | "proposition" | "experiment";
+  entityId: string;
+  label: string;
+  data: unknown;
+  createdAt: number;
+}
+
+export const HYPOTHESIS_STATUSES = ["open", "supported", "rejected", "revised", "unresolved"] as const;
+export type HypothesisStatus = (typeof HYPOTHESIS_STATUSES)[number];
+
+export interface ExperimentDesign {
+  id: string;
+  title: string;
+  design: "between" | "within" | "factorial" | "longitudinal" | "esm" | "bayesian";
+  rqIds: string[];
+  hypotheses: { id: string; text: string; status: HypothesisStatus }[];
+  fields: Record<string, string>;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** Links between beliefs in the cognitive schema graph. */
+export const BELIEF_LINK_KINDS = ["supports", "depends", "conflicts"] as const;
+export type BeliefLinkKind = (typeof BELIEF_LINK_KINDS)[number];
+
+export interface BeliefLink {
+  id: string;
+  source: string;
+  target: string;
+  kind: BeliefLinkKind;
+  createdAt: number;
 }

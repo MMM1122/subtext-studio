@@ -1,4 +1,5 @@
-import type { DebatePosition, DebateTopic, Stance } from "../types";
+import { FRAMEWORK_IDS, type DebatePosition, type DebateTopic, type Stance } from "../types";
+import { DEBATE_EXTRA, NEW_TOPICS, QUESTION_V2, STANCE_V2 } from "./debates-v2";
 import { l } from "./l";
 
 type Pair = [string, string];
@@ -14,7 +15,7 @@ const p = (stance: Stance, position: Pair, assumptions: Pair, argument: Pair, re
  * Structured debate positions. These are original reconstructions of how each
  * framework could answer — not quotations and not historical dialogue.
  */
-export const DEBATE_TOPICS: DebateTopic[] = [
+const BASE_TOPICS: DebateTopic[] = [
   {
     id: "suffering-growth",
     question: l("Is suffering necessary for growth?", "苦难是成长的必要条件吗？"),
@@ -379,6 +380,19 @@ export const DEBATE_TOPICS: DebateTopic[] = [
       ),
     },
   },
+];
+
+/** v1 topics merged with v2 rewordings, stance changes, definitions and limitations, plus three new topics. */
+export const DEBATE_TOPICS: DebateTopic[] = [
+  ...BASE_TOPICS.map((t) => ({
+    ...t,
+    question: QUESTION_V2[t.id]?.question ?? t.question,
+    unresolved: QUESTION_V2[t.id]?.unresolved ?? t.unresolved,
+    positions: Object.fromEntries(
+      FRAMEWORK_IDS.map((f) => [f, { ...t.positions[f], stance: STANCE_V2[t.id]?.[f] ?? t.positions[f].stance, ...DEBATE_EXTRA[t.id]?.[f] }]),
+    ) as DebateTopic["positions"],
+  })),
+  ...NEW_TOPICS,
 ];
 
 export const DEBATE_BY_ID: Record<string, DebateTopic> = Object.fromEntries(DEBATE_TOPICS.map((d) => [d.id, d]));

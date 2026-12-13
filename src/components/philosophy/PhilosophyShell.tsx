@@ -8,14 +8,17 @@ import {
   Columns3,
   Download,
   FileText,
+  FlaskConical,
   GitFork,
   Landmark,
   Library,
   MessagesSquare,
   MoreHorizontal,
   Scale,
+  Sigma,
   Sprout,
   Upload,
+  Waves,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -33,11 +36,14 @@ export const PHIL_SECTIONS: { slug: string; key: UIKey; icon: typeof Library }[]
   { slug: "library", key: "library", icon: Library },
   { slug: "matrix", key: "matrix", icon: Columns3 },
   { slug: "network", key: "network", icon: GitFork },
-  { slug: "reconstruction", key: "reconstruction", icon: Brain },
-  { slug: "sandbox", key: "sandbox", icon: Scale },
-  { slug: "builder", key: "builder", icon: Sprout },
   { slug: "debate", key: "debate", icon: MessagesSquare },
-  { slug: "sources", key: "sources", icon: BookMarked },
+  { slug: "reconstruction", key: "reconstruction", icon: Brain },
+  { slug: "suffering", key: "suffering", icon: Waves },
+  { slug: "modeling", key: "modeling", icon: Sigma },
+  { slug: "research", key: "research", icon: FlaskConical },
+  { slug: "literature", key: "literature", icon: BookMarked },
+  { slug: "sandbox", key: "sandbox", icon: Scale },
+  { slug: "my-philosophy", key: "builder", icon: Sprout },
 ];
 
 function LangToggle() {

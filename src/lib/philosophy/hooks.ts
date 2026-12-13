@@ -27,3 +27,22 @@ export const useLabCounts = () =>
     ]);
     return { nodes, timeline, reflections, decisions, beliefs, versions };
   }, []);
+
+/* ---------------- v2 ---------------- */
+
+export const useNote = (id: string) => useLiveQuery(async () => (await getPhilDB().notes.get(id)) ?? null, [id]);
+/** All notes whose id starts with `prefix` (e.g. "matrix:"), as a map. */
+export const useNotesByPrefix = (prefix: string) =>
+  useLiveQuery(async () => {
+    const rows = await getPhilDB().notes.where("id").startsWith(prefix).toArray();
+    return new Map(rows.map((r) => [r.id, r]));
+  }, [prefix]);
+export const useDocRecord = (id: string) => useLiveQuery(async () => (await getPhilDB().docs.get(id)) ?? null, [id]);
+export const usePropositions = () => useLiveQuery(() => getPhilDB().propositions.orderBy("order").toArray(), []);
+export const useQuestions = () => useLiveQuery(() => getPhilDB().questions.orderBy("order").toArray(), []);
+export const useDefinitions = (conceptId?: string) =>
+  useLiveQuery(() => (conceptId ? getPhilDB().definitions.where("conceptId").equals(conceptId).toArray() : getPhilDB().definitions.toArray()), [conceptId]);
+export const useSnapshots = (entityId: string) =>
+  useLiveQuery(async () => (await getPhilDB().snapshots.where("entityId").equals(entityId).sortBy("createdAt")).reverse(), [entityId]);
+export const useExperiments = () => useLiveQuery(() => getPhilDB().experiments.orderBy("updatedAt").reverse().toArray(), []);
+export const useBeliefLinks = () => useLiveQuery(() => getPhilDB().beliefLinks.toArray(), []);

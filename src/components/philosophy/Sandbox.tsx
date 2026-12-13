@@ -9,13 +9,14 @@ import { addDecision, deleteDecision, updateDecision } from "@/lib/philosophy/re
 import { useT } from "@/stores/philosophy";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
-import { BufferedInput } from "@/components/ui/field";
+import { BufferedInput, Select } from "@/components/ui/field";
+import { SANDBOX_TEMPLATES } from "@/features/philosophy/content/sandbox";
 import { EmptyState, Loading, Notice } from "@/components/ui/misc";
 import { cn } from "@/lib/utils/text";
 import { FrameworkDot, PhilPage, Field } from "./common";
 
 export function DecisionSandbox() {
-  const { t, lang } = useT();
+  const { t, tl, lang } = useT();
   const decisions = useDecisions();
   const [open, setOpen] = useState<string | null>(null);
   const zh = lang === "zh";
@@ -33,15 +34,36 @@ export function DecisionSandbox() {
           : "Set out a real decision, then read it through each of the six frameworks. The sandbox surfaces philosophical conflicts and alternative perspectives but never picks a winner — the final synthesis is yours to write."
       }
       actions={
-        <Button
-          variant="primary"
-          onClick={async () => {
-            const d = await addDecision();
-            setOpen(d.id);
-          }}
-        >
-          <Plus size={14} /> {zh ? "新建情境" : "New scenario"}
-        </Button>
+        <>
+          <Select
+            aria-label={zh ? "从模板开始" : "Start from a template"}
+            value=""
+            onChange={async (e) => {
+              const tpl = SANDBOX_TEMPLATES.find((x) => x.id === e.target.value);
+              if (!tpl) return;
+              const d = await addDecision(tl(tpl.title));
+              await updateDecision(d.id, { context: tl(tpl.context), actions: tpl.actions.map(tl) });
+              setOpen(d.id);
+            }}
+            className="h-9 w-auto text-sm"
+          >
+            <option value="">{zh ? "从模板开始……" : "Start from a template…"}</option>
+            {SANDBOX_TEMPLATES.map((x) => (
+              <option key={x.id} value={x.id}>
+                {tl(x.title)}
+              </option>
+            ))}
+          </Select>
+          <Button
+            variant="primary"
+            onClick={async () => {
+              const d = await addDecision();
+              setOpen(d.id);
+            }}
+          >
+            <Plus size={14} /> {zh ? "新建情境" : "New scenario"}
+          </Button>
+        </>
       }
     >
       {decisions.length === 0 ? (
@@ -141,8 +163,26 @@ function ScenarioEditor({ d, onDeleted }: { d: DecisionScenario; onDeleted: () =
           <Field label={zh ? "预期后果" : "Expected consequences"}>
             <BufferedInput multiline rows={2} value={d.consequences} onCommit={(v) => set({ consequences: v })} />
           </Field>
-          <Field label={zh ? "潜在机会成本" : "Potential opportunity costs"} className="md:col-span-2">
+          <Field label={zh ? "潜在机会成本" : "Potential opportunity costs"}>
             <BufferedInput multiline rows={2} value={d.opportunityCosts} onCommit={(v) => set({ opportunityCosts: v })} />
+          </Field>
+          <Field label={zh ? "兴趣" : "Interest"}>
+            <BufferedInput multiline rows={2} value={d.interest ?? ""} onCommit={(v) => set({ interest: v })} />
+          </Field>
+          <Field label={zh ? "自主" : "Autonomy"}>
+            <BufferedInput multiline rows={2} value={d.autonomy ?? ""} onCommit={(v) => set({ autonomy: v })} />
+          </Field>
+          <Field label={zh ? "潜在伤害" : "Potential harm"}>
+            <BufferedInput multiline rows={2} value={d.harm ?? ""} onCommit={(v) => set({ harm: v })} />
+          </Field>
+          <Field label={zh ? "短期结果" : "Short-term outcomes"}>
+            <BufferedInput multiline rows={2} value={d.shortTerm ?? ""} onCommit={(v) => set({ shortTerm: v })} />
+          </Field>
+          <Field label={zh ? "长期结果" : "Long-term outcomes"}>
+            <BufferedInput multiline rows={2} value={d.longTerm ?? ""} onCommit={(v) => set({ longTerm: v })} />
+          </Field>
+          <Field label={zh ? "反事实比较：如果选择了另一条路，一年后、十年后会有何不同？" : "Counterfactual comparison: if you chose otherwise, what would differ in a year? In ten?"} className="md:col-span-2">
+            <BufferedInput multiline rows={2} value={d.counterfactual ?? ""} onCommit={(v) => set({ counterfactual: v })} />
           </Field>
         </div>
       </section>

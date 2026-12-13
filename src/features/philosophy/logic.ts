@@ -1,3 +1,6 @@
+import { FRAMEWORK_IDS } from "./types";
+import { LIBRARY_V2 } from "./content/library-v2";
+import type { BeliefLink } from "./types";
 /**
  * Pure Philosophy Lab logic: search, debate assembly, decision readings,
  * version diffs and graph analysis. No I/O; fully unit-testable.
@@ -56,6 +59,17 @@ export function frameworkPassages(f: Framework, lang: Lang): { section: string; 
   });
   f.applications.forEach((v) => push(UI.s_applications, v));
   f.openQuestions.forEach((v) => push(UI.s_open, v));
+  const x = LIBRARY_V2[f.id];
+  push(UI.s_problems, x.centralQuestion);
+  x.originalTexts.forEach((o) => push(UI.s_original, o.title));
+  x.concepts.forEach((c) => {
+    push(UI.s_concepts, c.term);
+    push(UI.s_concepts, c.definition);
+  });
+  x.counterarguments.forEach((c) => {
+    push(UI.s_counter, c.criticism);
+    push(UI.s_counter, c.reply);
+  });
   return out;
 }
 
@@ -103,6 +117,8 @@ export interface DebateColumn {
   argument: L;
   counter: { from: FrameworkId; text: L } | null;
   rebuttal: L;
+  definitions?: L;
+  limitation?: L;
 }
 
 /**
@@ -111,10 +127,11 @@ export interface DebateColumn {
  */
 export function assembleDebate(topicId: string, frameworks: FrameworkId[]): { columns: DebateColumn[]; unresolved: L } | null {
   const topic = DEBATE_BY_ID[topicId];
-  if (!topic || frameworks.length < 2) return null;
+  if (!topic || frameworks.length < 1) return null;
   const columns = frameworks.map<DebateColumn>((id) => {
     const me = topic.positions[id];
-    const others = frameworks.filter((o) => o !== id);
+    // With a single framework selected, the counterargument is drawn from the whole library.
+    const others = frameworks.length > 1 ? frameworks.filter((o) => o !== id) : FRAMEWORK_IDS.filter((o) => o !== id);
     const opposite = me.stance === "affirms" ? "denies" : me.stance === "denies" ? "affirms" : null;
     const pick =
       others.find((o) => opposite && topic.positions[o].stance === opposite) ??
@@ -127,6 +144,8 @@ export function assembleDebate(topicId: string, frameworks: FrameworkId[]): { co
       argument: me.argument,
       counter: pick ? { from: pick, text: topic.positions[pick].argument } : null,
       rebuttal: me.rebuttal,
+      definitions: me.definitions,
+      limitation: me.limitation,
     };
   });
   return { columns, unresolved: topic.unresolved };
@@ -245,4 +264,51 @@ export function analyseNode(nodeId: string, nodes: ThoughtNode[], edges: Thought
     tensions: [...positive].filter((x) => negative.has(x)),
     frameworks: [...fw],
   };
+}
+
+/* ---------------- v2: cognitive schema graph ---------------- */
+
+
+/**
+ * Beliefs that may need re-examination if `id` is revised.
+ * Link semantics: "supports" = source supports target; "depends" = source depends on target.
+ * Revising X can affect what X supports and what depends on X (transitively).
+ */
+export function affectedBeliefs(id: string, links: BeliefLink[]): Set<string> {
+  const out = new Set<string>();
+  const queue = [id];
+  while (queue.length) {
+    const cur = queue.shift()!;
+    for (const k of links) {
+      const next = k.kind === "supports" && k.source === cur ? k.target : k.kind === "depends" && k.target === cur ? k.source : null;
+      if (next && next !== id && !out.has(next)) {
+        out.add(next);
+        queue.push(next);
+      }
+    }
+  }
+  return out;
+}
+
+export interface Tension {
+  kind: "conflict" | "rejected-dependency" | "unsupported";
+  ids: string[];
+}
+
+/** Potential logical tensions — prompts for reflection, never verdicts that a belief is wrong. */
+export function detectTensions(items: BeliefItem[], links: BeliefLink[]): Tension[] {
+  const by = new Map(items.map((b) => [b.id, b]));
+  const held = (id: string) => by.get(id)?.status === "accepted";
+  const out: Tension[] = [];
+  for (const k of links) {
+    if (!by.has(k.source) || !by.has(k.target)) continue;
+    if (k.kind === "conflicts" && held(k.source) && held(k.target)) out.push({ kind: "conflict", ids: [k.source, k.target] });
+    if (k.kind === "depends" && held(k.source) && by.get(k.target)!.status === "rejected") out.push({ kind: "rejected-dependency", ids: [k.source, k.target] });
+  }
+  for (const b of items) {
+    if (!held(b.id)) continue;
+    const supporters = links.filter((k) => k.kind === "supports" && k.target === b.id && by.has(k.source)).map((k) => k.source);
+    if (supporters.length && supporters.every((s) => by.get(s)!.status === "rejected")) out.push({ kind: "unsupported", ids: [b.id, ...supporters] });
+  }
+  return out;
 }

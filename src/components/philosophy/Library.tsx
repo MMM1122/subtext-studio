@@ -4,6 +4,9 @@ import { useMemo, useState } from "react";
 import { ArrowLeft, ExternalLink, Search } from "lucide-react";
 import { FRAMEWORK_LIST, FRAMEWORKS } from "@/features/philosophy/content/frameworks";
 import { SOURCE_BY_ID } from "@/features/philosophy/content/sources";
+import { l } from "@/features/philosophy/content/l";
+import { LIBRARY_V2 } from "@/features/philosophy/content/library-v2";
+import { useNote } from "@/lib/philosophy/hooks";
 import { GENRE_LABELS, VIEW_LABELS, type UIKey } from "@/features/philosophy/i18n";
 import { searchLibrary } from "@/features/philosophy/logic";
 import { VIEW_KEYS, type FrameworkId, type Genre } from "@/features/philosophy/types";
@@ -11,7 +14,7 @@ import { useT } from "@/stores/philosophy";
 import { Input } from "@/components/ui/field";
 import { EmptyState } from "@/components/ui/misc";
 import { cn } from "@/lib/utils/text";
-import { FrameworkDot, GeneratedNote, PhilPage, SourceTypeBadge, VoiceBadge } from "./common";
+import { FrameworkDot, GeneratedNote, NoteBox, PhilPage, SourceTypeBadge, VoiceBadge } from "./common";
 
 function highlight(text: string, q: string) {
   const term = q.trim().split(/\s+/)[0];
@@ -111,6 +114,7 @@ export function LibraryIndex() {
 
 const SECTIONS: { id: string; key: UIKey }[] = [
   { id: "context", key: "s_context" },
+  { id: "original", key: "s_original" },
   { id: "problems", key: "s_problems" },
   { id: "concepts", key: "s_concepts" },
   { id: "assumptions", key: "s_assumptions" },
@@ -118,17 +122,34 @@ const SECTIONS: { id: string; key: UIKey }[] = [
   { id: "views", key: "s_views" },
   { id: "tensions", key: "s_tensions" },
   { id: "criticisms", key: "s_criticisms" },
+  { id: "counterarguments", key: "s_counter" },
   { id: "misunderstandings", key: "s_misunderstandings" },
   { id: "applications", key: "s_applications" },
   { id: "open", key: "s_open" },
   { id: "references", key: "s_references" },
 ];
 
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+function Section({ id, title, children, fw }: { id: string; title: string; children: React.ReactNode; fw?: FrameworkId }) {
+  const [open, setOpen] = useState(false);
+  const { tl } = useT();
+  const note = useNote(fw ? `annot:${fw}:${id}` : "");
   return (
     <section id={id} className="phil-rule scroll-mt-4 border-t pt-6">
-      <h2 className="serif mb-3 text-[21px] text-ink">{title}</h2>
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 className="serif text-[21px] text-ink">{title}</h2>
+        {fw && (
+          <button onClick={() => setOpen(!open)} aria-expanded={open} className="shrink-0 text-[12px] text-muted hover:text-ink">
+            {note?.text ? "✎ " : "+ "}
+            {tl(l("My annotation", "我的批注"))}
+          </button>
+        )}
+      </div>
       {children}
+      {fw && (open || !!note?.text) && (
+        <div className="mt-3 rounded-md border border-dashed border-line p-2">
+          <NoteBox id={`annot:${fw}:${id}`} rows={2} stance label={`${tl(l("My annotation", "我的批注"))}: ${title}`} />
+        </div>
+      )}
     </section>
   );
 }
@@ -149,6 +170,7 @@ function Bullets({ items }: { items: string[] }) {
 export function FrameworkDetail({ id }: { id: FrameworkId }) {
   const { t, tl } = useT();
   const f = FRAMEWORKS[id];
+  const extra = LIBRARY_V2[id];
   return (
     <div className="mx-auto flex w-full max-w-6xl gap-10 px-5 py-8 md:px-8">
       <article className="min-w-0 flex-1 space-y-8">
@@ -162,6 +184,10 @@ export function FrameworkDetail({ id }: { id: FrameworkId }) {
           </div>
           <h1 className="serif mt-1 text-[32px] leading-tight text-ink md:text-[38px]">{tl(f.thinker)}</h1>
           <p className="serif text-[18px] italic text-muted">{tl(f.works)}</p>
+          <p className="serif mt-4 border-l-2 border-gold pl-3 text-[17px] italic text-ink">
+            <span className="phil-kicker mb-0.5 block not-italic">{tl(l("Central question", "核心问题"))}</span>
+            {tl(extra.centralQuestion)}
+          </p>
           <p className="phil-prose mt-4 text-ink">{tl(f.summary)}</p>
           <div className="mt-4 rounded-md border border-gold/40 bg-gold/5 px-4 py-3">
             <div className="phil-kicker mb-1">{t("howToRead")}</div>
@@ -169,19 +195,38 @@ export function FrameworkDetail({ id }: { id: FrameworkId }) {
           </div>
         </header>
 
-        <Section id="context" title={t("s_context")}>
+        <Section fw={id} id="context" title={t("s_context")}>
           <Bullets items={f.context.map(tl)} />
         </Section>
-        <Section id="problems" title={t("s_problems")}>
+        <Section fw={id} id="original" title={t("s_original")}>
+          <ul className="space-y-2">
+            {extra.originalTexts.map((o, i) => {
+              const src = o.sourceId ? SOURCE_BY_ID[o.sourceId] : undefined;
+              return (
+                <li key={i} className="text-[14px] leading-relaxed">
+                  <span className="serif text-ink">{tl(o.title)}</span>
+                  {src?.publicDomain && <span className="ml-2 rounded border border-accent/50 px-1 text-[10.5px] text-accent-ink">{tl(l("Public domain", "公版"))}</span>}
+                  {src?.url && (
+                    <a href={src.url} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center gap-0.5 text-[12px] text-accent-ink underline underline-offset-2">
+                      {new URL(src.url).hostname.replace("www.", "")} <ExternalLink size={11} />
+                    </a>
+                  )}
+                  <p className="text-[13px] text-muted">{tl(o.note)}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </Section>
+        <Section fw={id} id="problems" title={t("s_problems")}>
           <ol className="phil-prose list-decimal space-y-1.5 pl-5 text-ink marker:text-gold">
             {f.problems.map((p, i) => (
               <li key={i}>{tl(p)}</li>
             ))}
           </ol>
         </Section>
-        <Section id="concepts" title={t("s_concepts")}>
+        <Section fw={id} id="concepts" title={t("s_concepts")}>
           <dl className="grid gap-3 sm:grid-cols-2">
-            {f.concepts.map((c, i) => (
+            {[...f.concepts, ...extra.concepts].map((c, i) => (
               <div key={i} className="rounded-md border border-line p-3">
                 <dt className="mb-1 flex flex-wrap items-center justify-between gap-2">
                   <span className="serif text-[16px] text-ink">{tl(c.term)}</span>
@@ -192,10 +237,10 @@ export function FrameworkDetail({ id }: { id: FrameworkId }) {
             ))}
           </dl>
         </Section>
-        <Section id="assumptions" title={t("s_assumptions")}>
+        <Section fw={id} id="assumptions" title={t("s_assumptions")}>
           <Bullets items={f.assumptions.map(tl)} />
         </Section>
-        <Section id="arguments" title={t("s_arguments")}>
+        <Section fw={id} id="arguments" title={t("s_arguments")}>
           <div className="space-y-4">
             {f.arguments.map((a, i) => (
               <div key={i} className="rounded-md border border-line p-4">
@@ -219,7 +264,7 @@ export function FrameworkDetail({ id }: { id: FrameworkId }) {
             ))}
           </div>
         </Section>
-        <Section id="views" title={t("s_views")}>
+        <Section fw={id} id="views" title={t("s_views")}>
           <dl className="divide-y divide-line rounded-md border border-line">
             {VIEW_KEYS.map((k) => (
               <div key={k} className="grid gap-1 px-3 py-2.5 sm:grid-cols-[130px_1fr_auto] sm:gap-3">
@@ -232,10 +277,10 @@ export function FrameworkDetail({ id }: { id: FrameworkId }) {
             ))}
           </dl>
         </Section>
-        <Section id="tensions" title={t("s_tensions")}>
+        <Section fw={id} id="tensions" title={t("s_tensions")}>
           <Bullets items={f.tensions.map(tl)} />
         </Section>
-        <Section id="criticisms" title={t("s_criticisms")}>
+        <Section fw={id} id="criticisms" title={t("s_criticisms")}>
           <ul className="space-y-3">
             {f.criticisms.map((c, i) => (
               <li key={i} className="border-l-2 border-gold/50 pl-3">
@@ -245,7 +290,25 @@ export function FrameworkDetail({ id }: { id: FrameworkId }) {
             ))}
           </ul>
         </Section>
-        <Section id="misunderstandings" title={t("s_misunderstandings")}>
+        <Section fw={id} id="counterarguments" title={t("s_counter")}>
+          <ul className="space-y-3">
+            {extra.counterarguments.map((c, i) => (
+              <li key={i} className="grid gap-2 rounded-md border border-line p-3 sm:grid-cols-2">
+                <div>
+                  <div className="phil-kicker mb-0.5">{tl(l("Criticism", "批评"))}</div>
+                  <p className="text-[14px] leading-relaxed text-muted">{tl(c.criticism)}</p>
+                </div>
+                <div>
+                  <div className="phil-kicker mb-0.5 flex items-center gap-1.5">
+                    {tl(l("Possible reply", "可能的回应"))} <VoiceBadge voice="interpretation" />
+                  </div>
+                  <p className="text-[14px] leading-relaxed text-ink">{tl(c.reply)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Section>
+        <Section fw={id} id="misunderstandings" title={t("s_misunderstandings")}>
           <ul className="space-y-3">
             {f.misunderstandings.map((m, i) => (
               <li key={i} className="grid gap-2 rounded-md border border-line p-3 sm:grid-cols-2">
@@ -261,10 +324,10 @@ export function FrameworkDetail({ id }: { id: FrameworkId }) {
             ))}
           </ul>
         </Section>
-        <Section id="applications" title={t("s_applications")}>
+        <Section fw={id} id="applications" title={t("s_applications")}>
           <Bullets items={f.applications.map(tl)} />
         </Section>
-        <Section id="open" title={t("s_open")}>
+        <Section fw={id} id="open" title={t("s_open")}>
           <ul className="space-y-2">
             {f.openQuestions.map((q, i) => (
               <li key={i} className="serif text-[16px] italic text-ink">
@@ -273,7 +336,7 @@ export function FrameworkDetail({ id }: { id: FrameworkId }) {
             ))}
           </ul>
         </Section>
-        <Section id="references" title={t("s_references")}>
+        <Section fw={id} id="references" title={t("s_references")}>
           <ul className="space-y-2.5">
             {f.referenceIds.map((rid) => {
               const s = SOURCE_BY_ID[rid];

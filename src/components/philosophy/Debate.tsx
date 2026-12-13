@@ -14,7 +14,7 @@ import { Loading, Notice } from "@/components/ui/misc";
 import { cn } from "@/lib/utils/text";
 import type { DebateColumn } from "@/features/philosophy/logic";
 import type { ReactNode } from "react";
-import { FrameworkDot, FrameworkPicker, PhilPage } from "./common";
+import { FrameworkDot, FrameworkPicker, NoteBox, PhilPage } from "./common";
 
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
@@ -57,8 +57,8 @@ export function DebateStudio() {
       title={t("debate")}
       intro={
         zh
-          ? "选择一个辩题和至少两个框架。每场辩论按七步展开：立场、假设、支持论证、反驳、可能的再反驳、未解决的问题、个人反思。"
-          : "Choose a topic and at least two frameworks. Each debate unfolds in seven steps: position, assumptions, supporting argument, counterargument, possible rebuttal, unresolved issue and personal reflection."
+          ? "选择一个辩题和任意框架。每个框架依次展示：立场、定义、假设、支持论证、反论证、可能的再反驳、局限、未解决的问题；最后写下你自己的立场。"
+          : "Choose a topic and any frameworks. For each framework: position, definitions, assumptions, supporting arguments, counterarguments, possible rebuttals, limitations and unresolved questions — then enter your own position."
       }
     >
       <Notice className="mb-5">
@@ -98,9 +98,9 @@ function DebateBoard({ topicId }: { topicId: string }) {
   return (
     <div className="min-w-0 space-y-5">
       <h2 className="serif text-[26px] leading-tight text-ink">{tl(topic.question)}</h2>
-      <FrameworkPicker value={fw} onChange={(v) => void saveDebate(topicId, { frameworks: v })} label={zh ? "参与辩论的框架（至少两个）" : "Frameworks in the debate (two or more)"} />
+      <FrameworkPicker value={fw} onChange={(v) => void saveDebate(topicId, { frameworks: v })} label={zh ? "参与辩论的框架" : "Frameworks in the debate"} min={1} />
       {!debate ? (
-        <Notice>{zh ? "请至少选择两个框架。" : "Select at least two frameworks."}</Notice>
+        <Notice>{zh ? "请至少选择一个框架。" : "Select at least one framework."}</Notice>
       ) : (
         <>
           <Step n={1} title={zh ? "立场" : "Position"}>
@@ -113,13 +113,16 @@ function DebateBoard({ topicId }: { topicId: string }) {
               )}
             />
           </Step>
-          <Step n={2} title={zh ? "假设" : "Assumptions"}>
+          <Step n={2} title={zh ? "定义" : "Definitions"}>
+            <Cols columns={debate.columns} render={(c) => (c.definitions ? tl(c.definitions) : "—")} />
+          </Step>
+          <Step n={3} title={zh ? "假设" : "Assumptions"}>
             <Cols columns={debate.columns} render={(c) => tl(c.assumptions)} />
           </Step>
-          <Step n={3} title={zh ? "支持论证" : "Supporting argument"}>
+          <Step n={4} title={zh ? "支持论证" : "Supporting arguments"}>
             <Cols columns={debate.columns} render={(c) => tl(c.argument)} />
           </Step>
-          <Step n={4} title={zh ? "反驳" : "Counterargument"}>
+          <Step n={5} title={zh ? "反论证" : "Counterarguments"}>
             <Cols columns={debate.columns}
               render={(c) =>
                 c.counter ? (
@@ -135,13 +138,19 @@ function DebateBoard({ topicId }: { topicId: string }) {
               }
             />
           </Step>
-          <Step n={5} title={zh ? "可能的再反驳" : "Possible rebuttal"}>
+          <Step n={6} title={zh ? "可能的再反驳" : "Possible rebuttals"}>
             <Cols columns={debate.columns} render={(c) => tl(c.rebuttal)} />
           </Step>
-          <Step n={6} title={zh ? "未解决的问题" : "Unresolved issue"}>
+          <Step n={7} title={zh ? "局限" : "Limitations"}>
+            <Cols columns={debate.columns} render={(c) => (c.limitation ? tl(c.limitation) : "—")} />
+          </Step>
+          <Step n={8} title={zh ? "未解决的问题" : "Unresolved questions"}>
             <p className="serif rounded-md border border-gold/40 bg-gold/5 px-4 py-3 text-[15.5px] italic leading-relaxed text-ink">{tl(debate.unresolved)}</p>
           </Step>
-          <Step n={7} title={zh ? "个人反思" : "Personal reflection"}>
+          <Step n={9} title={zh ? "我的立场" : "My position"}>
+            <NoteBox id={`debate:${topicId}:position`} stance rows={3} label={zh ? "我的立场" : "My position"} placeholder={zh ? "我对这个问题的回答，以及理由……" : "My answer to this question, and why…"} />
+          </Step>
+          <Step n={10} title={zh ? "个人反思" : "Personal reflection"}>
             <p className="mb-2 text-[12.5px] text-muted">{zh ? "哪个论证最打动你？哪个假设你不能接受？你的答案改变了吗？" : "Which argument moved you most? Which assumption can't you accept? Has your answer changed?"}</p>
             <BufferedInput multiline rows={5} value={record?.reflection ?? ""} onCommit={(v) => void saveDebate(topicId, { reflection: v, frameworks: fw })} aria-label={zh ? "个人反思" : "Personal reflection"} />
             <p className="mt-1 text-[11.5px] text-muted">{zh ? "仅保存在本浏览器中。" : "Saved only in this browser."}</p>

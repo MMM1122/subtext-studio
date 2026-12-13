@@ -10,16 +10,19 @@ import { PHIL_SECTIONS } from "./PhilosophyShell";
 import { FrameworkDot, VoiceBadge } from "./common";
 import { l } from "@/features/philosophy/content/l";
 
-const DESCRIPTIONS = {
-  library: l("Six intellectual frameworks examined through context, concepts, arguments, tensions and criticisms.", "从背景、概念、论证、张力与批评六个维度审视六种思想框架。"),
-  matrix: l("Compare two or more frameworks across twelve dimensions — qualitatively, without scores.", "在十二个维度上比较两个或更多框架——定性比较，不打分。"),
-  network: l("A graph of philosophers, books, concepts and arguments. Add your own beliefs and connect them.", "由哲学家、书籍、概念与论证构成的图谱。添加你自己的信念并建立连接。"),
-  reconstruction: l("An editable timeline of how your thinking changed, with structured reflections.", "一条可编辑的时间线，记录你的思想如何变化，并附有结构化的反思。"),
+const DESCRIPTIONS: Record<string, ReturnType<typeof l>> = {
+  library: l("Six frameworks: central questions, original texts, concepts, arguments, contradictions, criticisms and counterarguments — with your annotations.", "六种框架：核心问题、原始文本、概念、论证、矛盾、批评与反驳——附你的批注。"),
+  matrix: l("Compare any frameworks across twenty dimensions, qualitatively, with your own “My Philosophy” column.", "在二十个维度上定性比较任意框架，并附上你自己的“我的思想”列。"),
+  network: l("A knowledge graph of philosophers, books, concepts, papers, models and your beliefs — documented links kept apart from interpretation and hypothesis.", "由哲学家、书籍、概念、论文、模型与你的信念构成的知识图谱——有据可查的关联与诠释、假设分开。"),
+  debate: l("Ten questions; each framework's position, definitions, assumptions, arguments, counterarguments, rebuttals and limits — then yours.", "十个问题；每个框架的立场、定义、假设、论证、反论证、再反驳与局限——然后是你的。"),
+  reconstruction: l("A private timeline and reflections with version history, plus a cognitive-schema view of how beliefs connect and change.", "私人时间线与带版本历史的反思，以及展示信念如何关联与变化的认知图式视图。"),
+  suffering: l("Why is the same challenge suffering for one person and enjoyment for another? From Nietzsche's GM III §28 to definitions, matrices and counterfactuals.", "为什么同样的挑战对一个人是痛苦、对另一个人却是享受？从《谱系》第三篇第28节到定义、矩阵与反事实。"),
+  modeling: l("Conceptual models of suffering, enjoyment and willingness; interaction plots, sensitivity analysis, decision utility and Marr's levels.", "关于痛苦、享受与意愿的概念模型；交互图、敏感性分析、决策效用与马尔层次。"),
+  research: l("A research-question library and an experimental design studio with hypotheses, confounders and synthetic data.", "研究问题库与实验设计工作室，含假设、混淆变量与合成数据。"),
+  literature: l("Verified sources with structured summaries and private reading notes; philosophical sources by type.", "经核实的文献，附结构化摘要与私人阅读笔记；哲学文献按类型区分。"),
   sandbox: l("Set out a real decision and read it through six frameworks — no automatic verdict.", "列出一个真实的决定，透过六个框架来解读——不自动给出结论。"),
-  builder: l("Build an evolving personal philosophy with statuses, versions and visual comparison.", "构建不断演进的个人哲学，带有状态标记、版本与可视化比较。"),
-  debate: l("Structured debates between frameworks on seven questions, ending in your own reflection.", "各框架围绕七个问题进行结构化辩论，以你自己的反思作结。"),
-  sources: l("Primary texts, academic interpretations and author-affiliated sources, clearly distinguished.", "原始文献、学术诠释与作者关联来源，清晰区分。"),
-} as const;
+  "my-philosophy": l("Your propositions with statuses, versions and evolution; your belief system; and a meta-reasoning lab.", "你的命题（含状态、版本与演化）、你的信念体系，以及元推理实验室。"),
+};
 
 export function PhilosophyOverview() {
   const { t, tl, lang } = useT();
@@ -28,7 +31,7 @@ export function PhilosophyOverview() {
     network: counts?.nodes,
     reconstruction: counts ? counts.timeline + counts.reflections : undefined,
     sandbox: counts?.decisions,
-    builder: counts?.beliefs,
+    "my-philosophy": counts?.beliefs,
   };
   return (
     <div className="mx-auto w-full max-w-5xl px-5 py-10 md:px-8">
@@ -40,6 +43,9 @@ export function PhilosophyOverview() {
           {lang === "zh"
             ? "这不是一个读书摘要网站，而是一间思想实验室：审视已有的哲学，质疑自己的假设，重建自己的思考，并逐步形成个人的人生哲学。它融合了哲学、文学、认知科学与决策。"
             : "Not a book-summary site, but a laboratory for thinking: examine existing philosophies, challenge your own assumptions, reconstruct how you think, and develop a personal philosophy of life — at the meeting point of philosophy, literature, cognitive science and decision-making."}
+        </p>
+        <p className="mt-3 font-mono text-[12px] tracking-wide text-gold">
+          {lang === "zh" ? "阅读 → 理解 → 比较 → 批判 → 定义 → 建模 → 实验 → 重建" : "Reading → Understanding → Comparison → Criticism → Definition → Modeling → Experimentation → Reconstruction"}
         </p>
         <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5">
           {FRAMEWORK_LIST.map((f) => (
@@ -67,7 +73,7 @@ export function PhilosophyOverview() {
                     <h2 className="serif text-[17px] text-ink">{t(s.key)}</h2>
                     <ArrowRight size={14} className="text-muted opacity-0 transition-opacity group-hover:opacity-100" />
                   </div>
-                  <p className="mt-1 text-[13px] leading-relaxed text-muted">{tl(DESCRIPTIONS[s.slug as keyof typeof DESCRIPTIONS])}</p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-muted">{DESCRIPTIONS[s.slug] ? tl(DESCRIPTIONS[s.slug]) : ""}</p>
                   {n !== undefined && n > 0 && (
                     <p className="mt-2 text-[11.5px] text-accent-ink">{lang === "zh" ? `${n} 条个人记录` : `${n} personal ${n === 1 ? "entry" : "entries"}`}</p>
                   )}
@@ -87,8 +93,8 @@ export function PhilosophyOverview() {
           <p className="text-[13px] leading-relaxed text-muted">{t("privacy")}</p>
           <p className="mt-2 text-[13px] leading-relaxed text-muted">
             {lang === "zh"
-              ? "反思类别（虚无感、荒诞感、无力感、孤独感、认知迷失）是反思工具，而非临床诊断。本实验室不会自动填入任何个人经历。"
-              : "Reflection categories (nihility, absurdity, powerlessness, loneliness, disorientation) are reflective tools, not clinical diagnoses. The lab never pre-fills autobiographical content."}
+              ? "反思类别（虚无感、荒诞感、无力感、孤独感、认知失序）是反思工具，而非临床诊断。本实验室不会自动填入任何个人经历。"
+              : "Reflection categories (nihility, absurdity, powerlessness, loneliness, cognitive disorientation) are reflective tools, not clinical diagnoses. The lab never pre-fills autobiographical content."}
           </p>
         </section>
         <section className="rounded-lg border border-line bg-surface/60 p-4">

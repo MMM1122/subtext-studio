@@ -1,5 +1,5 @@
 import { SourcesView } from "@/components/philosophy/Sources";
 
-export default function SourcesPage() {
+export default function PhilosophySourcesPage() {
   return <SourcesView />;
 }

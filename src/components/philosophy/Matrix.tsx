@@ -5,14 +5,14 @@ import { Download, X } from "lucide-react";
 import { FRAMEWORKS } from "@/features/philosophy/content/frameworks";
 import { DIMENSION_LABELS } from "@/features/philosophy/content/matrix";
 import { BASIS_LABELS } from "@/features/philosophy/i18n";
-import { frameworkConflicts, matrixMarkdown, matrixRows } from "@/features/philosophy/logic";
+import { frameworkConflicts, matrixMarkdown, matrixRows, searchLibrary } from "@/features/philosophy/logic";
 import { MATRIX_DIMENSIONS, type Basis, type FrameworkId, type MatrixDimension } from "@/features/philosophy/types";
 import { useT } from "@/stores/philosophy";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/misc";
 import { downloadFile } from "@/lib/export/download";
 import { cn } from "@/lib/utils/text";
-import { BasisBadge, FrameworkDot, FrameworkPicker, PhilPage } from "./common";
+import { BasisBadge, FrameworkDot, FrameworkPicker, NoteBox, PhilPage } from "./common";
 
 export function ComparativeMatrix() {
   const { t, tl, lang } = useT();
@@ -20,7 +20,8 @@ export function ComparativeMatrix() {
   const [dims, setDims] = useState<MatrixDimension[]>([...MATRIX_DIMENSIONS]);
   const [focus, setFocus] = useState<MatrixDimension | null>(null);
   const [basisFilter, setBasisFilter] = useState<Basis | "all">("all");
-  const enough = fw.length >= 2;
+  const enough = fw.length >= 1;
+  const [mine, setMine] = useState(true);
   const rows = matrixRows(fw, dims);
   const conflicts = frameworkConflicts(fw);
 
@@ -41,7 +42,7 @@ export function ComparativeMatrix() {
       }
     >
       <div className="mb-5 space-y-4">
-        <FrameworkPicker value={fw} onChange={setFw} label={lang === "zh" ? "框架（至少两个）" : "Frameworks (two or more)"} />
+        <FrameworkPicker value={fw} onChange={setFw} label={lang === "zh" ? "框架（任意组合）" : "Frameworks (any combination)"} />
         <fieldset>
           <legend className="phil-kicker mb-2">{lang === "zh" ? "维度" : "Dimensions"}</legend>
           <div className="flex flex-wrap gap-1.5">
@@ -78,11 +79,14 @@ export function ComparativeMatrix() {
               {b === "all" ? t("all") : tl(BASIS_LABELS[b])}
             </button>
           ))}
+          <label className="ml-3 inline-flex items-center gap-1.5">
+            <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> {lang === "zh" ? "显示“我的思想”列" : "Show “My Philosophy” column"}
+          </label>
         </div>
       </div>
 
       {!enough ? (
-        <Notice>{lang === "zh" ? "请至少选择两个框架以进行比较。" : "Select at least two frameworks to compare."}</Notice>
+        <Notice>{lang === "zh" ? "请至少选择一个框架。" : "Select at least one framework."}</Notice>
       ) : !dims.length ? (
         <Notice>{lang === "zh" ? "请至少选择一个维度。" : "Select at least one dimension."}</Notice>
       ) : (
@@ -101,6 +105,11 @@ export function ComparativeMatrix() {
                     </Link>
                   </th>
                 ))}
+                {mine && (
+                  <th scope="col" className="min-w-[230px] border-b border-l border-line px-3 py-2.5 text-[15px] font-normal">
+                    <span className="serif text-gold">{lang === "zh" ? "我的思想" : "My Philosophy"}</span>
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -119,6 +128,11 @@ export function ComparativeMatrix() {
                       </div>
                     </td>
                   ))}
+                  {mine && (
+                    <td className="border-b border-l border-line px-3 py-3">
+                      <NoteBox id={`matrix:${r.dimension}`} stance rows={2} label={`${lang === "zh" ? "我的思想" : "My Philosophy"}: ${tl(r.label)}`} />
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -152,6 +166,33 @@ export function ComparativeMatrix() {
                 </div>
               );
             })}
+          </div>
+          <p className="mt-3 text-[12.5px] text-muted">
+            {lang === "zh"
+              ? "依据说明：“文本论证”指作者本人论证过的立场；“诠释性”指学术或编辑性解读，或超出原文的延伸；“人物/叙事”指虚构人物或叙述者的观点，不一定是作者的。"
+              : "Basis: “Argued in text” = a position the author argues; “Interpretive” = a scholarly/editorial reading or an extension beyond the text; “Character / narrative” = a fictional character's or narrator's view, not necessarily the author's."}
+          </p>
+          {(() => {
+            const hits = fw.flatMap((f) => searchLibrary(DIMENSION_LABELS[focus][lang].split(/[\s/与和]/)[0], lang, 40).filter((h) => h.frameworkId === f).slice(0, 2));
+            return hits.length ? (
+              <div className="mt-3">
+                <div className="phil-kicker mb-1">{lang === "zh" ? "文库中的相关段落" : "Related passages in the Library"}</div>
+                <ul className="space-y-1 text-[13px]">
+                  {hits.map((h, i) => (
+                    <li key={i}>
+                      <Link href={`/philosophy/library/${h.frameworkId}`} className="text-accent-ink hover:underline">
+                        {tl(FRAMEWORKS[h.frameworkId].thinker)} · {h.section}
+                      </Link>
+                      <span className="text-muted"> — {h.text.slice(0, 160)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null;
+          })()}
+          <div className="mt-3">
+            <div className="phil-kicker mb-1">{lang === "zh" ? "我的思想" : "My Philosophy"}</div>
+            <NoteBox id={`matrix:${focus}`} stance rows={3} />
           </div>
         </section>
       )}

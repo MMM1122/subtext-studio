@@ -22,8 +22,9 @@ Tests live in `src/tests/` and run real repositories against an in-memory Indexe
 | `narrative.test.ts` | Independent chronological vs narrative reordering; causes-after-effects and cycle detection; dangling cause cleanup on delete; flashback / flash-forward classification; nonlinearity |
 | `backup.test.ts` | Export → JSON → import round trip creates a new, fully re-keyed project with internally consistent references; invalid and future-schema backups rejected; duplicate & cascade delete; Markdown / text manuscript export; demo seeding is idempotent under concurrent calls |
 | `philosophy.test.ts` | Philosophy Lab: every framework section present in English and Chinese; required references and all four source types; complete qualitative matrix; seven debates × six frameworks; seed graph integrity (documented vs interpretive, no personal seed content); bilingual library search; debate assembly; six decision readings without a verdict; belief version diffs; idempotent concurrent seeding; node delete cascades edges; seed restore; timeline reordering; reflections / decisions / versions / debates persistence; JSON export → import round trip; Markdown export |
+| `philosophy-v2.test.ts` | Architecture of Thought v2: 20 matrix dimensions × 6 frameworks; 10 debates with definitions and limitations; 23 concepts with valid cross-references; literature entries all carry a verification label; propositions 001–006 and RQ1–10 seeds; S/J/W models stay in [0,1]; sensitivity, seeded synthetic data and OLS recovery; causal architecture graph integrity; v1 → v2 database migration keeps v1 data; idempotent proposition / RQ seeding; status history; v2 JSON export → import plus a v1 file; belief self-link rejected |
 
-**Result (this build):** 6 files, 39 tests, all passing.
+**Result (this build):** 7 files, 55 tests, all passing.
 
 ## End-to-end workflows (Playwright)
 
@@ -51,7 +52,7 @@ BASE_URL=http://localhost:3000 python3 e2e/run.py e2e/workflows.py
 
 ### Philosophy Lab end-to-end (`e2e/philosophy.py`)
 
-Standalone Playwright script (`BASE_URL`, optional `CHROME_PATH`): library search and detail, EN ⇄ 中文 switch, matrix selection and minimum-two rule, thought-network create / analyse / connect / edit, reconstruction timeline and reflection, decision sandbox readings and synthesis, builder version diff, debate reflection, sources; reload persistence for every module; JSON and Markdown export; existing project still opens. **Result (this build): 26 / 26 checks passed, no console errors.**
+Standalone Playwright script (`BASE_URL`, optional `CHROME_PATH`): library search and detail, EN ⇄ 中文 switch, matrix selection and minimum-two rule, thought-network create / analyse / connect / edit, reconstruction timeline and reflection, decision sandbox readings and synthesis, builder version diff, debate reflection, sources; reload persistence for every module; JSON and Markdown export; existing project still opens. v2 additions: matrix single-framework + My Philosophy column (note persists after reload), ten-step debate, `/builder` and `/sources` redirects, every new route under suffering / modeling / research / literature / my-philosophy / reconstruction/schema renders without console errors, KaTeX renders, causal-architecture graph, propositions 001–006 seeded and status persists. **Result (this build): 46 / 46 checks passed, no console errors.**
 
 ## Manual checks performed
 

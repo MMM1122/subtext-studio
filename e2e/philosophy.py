@@ -48,12 +48,12 @@ async def main():
         # Matrix
         await page.goto(BASE + "/philosophy/matrix"); await page.get_by_role("table").wait_for()
         cols = await page.locator("thead th").count()
-        ok("matrix default 3 frameworks", cols == 4)
+        ok("matrix default 3 frameworks + My Philosophy column", cols == 5)
         await page.get_by_role("button", name="Ayn Rand").click()
-        ok("matrix adds framework", await page.locator("thead th").count() == 5)
+        ok("matrix adds framework", await page.locator("thead th").count() == 6)
         for n in ["Arthur Schopenhauer", "Friedrich Nietzsche", "Albert Camus"]:
             await page.get_by_role("button", name=n).click()
-        ok("matrix requires two frameworks", await page.get_by_text("Select at least two frameworks").count() > 0)
+        ok("matrix allows a single framework", await page.locator("thead th").count() == 3)
         await page.get_by_role("button", name="Henry David Thoreau").click()
         await page.get_by_role("button", name="Meaning of life").last.click()
         ok("matrix focus panel", await page.get_by_role("link", name="Read framework").count() >= 2)
@@ -115,8 +115,9 @@ async def main():
         await page.keyboard.press("Tab"); await page.wait_for_timeout(700)
         await shot("07-sandbox")
 
-        # Builder
+        # Builder (old URL redirects to My Philosophy > beliefs)
         await page.goto(BASE + "/philosophy/builder")
+        await page.wait_for_url("**/philosophy/my-philosophy/beliefs")
         await page.get_by_placeholder("Write a belief, value, principle…").fill("Honesty matters more than comfort")
         await page.get_by_role("button", name="Add", exact=True).click()
         await page.get_by_role("radio", name="Accepted").first.wait_for()
@@ -136,12 +137,54 @@ async def main():
         await page.get_by_role("button", name="W. Somerset Maugham").click()
         await page.get_by_label("Personal reflection").fill("Only one's own sacrifice can be justified.")
         await page.keyboard.press("Tab"); await page.wait_for_timeout(700)
-        ok("debate seven steps", await page.get_by_text("Unresolved issue").count() > 0)
+        ok("debate ten steps", await page.get_by_text("Unresolved questions").count() > 0 and await page.get_by_text("Definitions").count() > 0)
         await shot("09-debate")
 
         # Sources
         await page.goto(BASE + "/philosophy/sources"); await page.get_by_text("gutenberg.org/ebooks/205").wait_for()
-        ok("sources list", True)
+        ok("sources list (redirected)", "/philosophy/literature/philosophy" in page.url)
+
+        # v2 routes render without errors
+        v2 = {
+            "/philosophy/suffering": "28",
+            "/philosophy/suffering/concepts": "Suffering",
+            "/philosophy/suffering/architecture": "",
+            "/philosophy/suffering/matrices": "",
+            "/philosophy/suffering/temporal": "",
+            "/philosophy/suffering/counterfactual": "",
+            "/philosophy/suffering/compare": "My Philosophy",
+            "/philosophy/modeling": "",
+            "/philosophy/modeling/decision": "",
+            "/philosophy/modeling/marr": "Marr",
+            "/philosophy/research": "RQ1",
+            "/philosophy/research/design": "",
+            "/philosophy/literature": "Inzlicht",
+            "/philosophy/my-philosophy/meta": "",
+            "/philosophy/reconstruction/schema": "",
+        }
+        for route, txt in v2.items():
+            before = len(errs)
+            await page.goto(BASE + route); await page.wait_for_load_state("networkidle"); await page.wait_for_timeout(500)
+            has = (await page.get_by_text(txt).count() > 0) if txt else True
+            ok("route " + route, has and len(errs) == before and await page.locator("main").count() > 0)
+        await page.goto(BASE + "/philosophy/modeling"); await page.wait_for_timeout(800)
+        ok("KaTeX renders", await page.locator(".katex").count() > 0)
+        await page.goto(BASE + "/philosophy/suffering/architecture"); await page.locator(".react-flow__node").first.wait_for(timeout=15000)
+        ok("causal architecture graph", await page.locator(".react-flow__node").count() >= 20)
+
+        # Propositions seeded + editable + persist
+        await page.goto(BASE + "/philosophy/my-philosophy")
+        await page.get_by_text("Believing that suffering has meaning").first.wait_for()
+        ok("propositions 001-006 seeded", await page.get_by_text("006").count() > 0)
+        await page.locator("select[aria-label='Status']").first.select_option("investigating"); await page.wait_for_timeout(600)
+        await page.reload(); await page.get_by_text("Believing that suffering has meaning").first.wait_for(); await page.wait_for_timeout(500)
+        ok("proposition status persists", (await page.locator("select[aria-label='Status']").first.input_value()) == "investigating")
+
+        # Matrix My Philosophy NoteBox persists
+        await page.goto(BASE + "/philosophy/matrix"); await page.get_by_role("table").wait_for()
+        await page.locator("textarea[aria-label='My Philosophy: Meaning of life']").fill("Meaning is made, not found."); await page.wait_for_timeout(900)
+        await page.reload(); await page.get_by_role("table").wait_for(); await page.wait_for_timeout(800)
+        ok("matrix My Philosophy note persists", (await page.locator("textarea[aria-label='My Philosophy: Meaning of life']").input_value()).startswith("Meaning is made"))
 
         # Persistence after reload
         await page.goto(BASE + "/philosophy/network"); await page.locator(".react-flow__node").first.wait_for()

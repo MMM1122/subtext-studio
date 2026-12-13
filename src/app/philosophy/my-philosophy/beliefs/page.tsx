@@ -1,5 +1,5 @@
 import { PhilosophyBuilder } from "@/components/philosophy/Builder";
 
-export default function BuilderPage() {
+export default function BeliefsPage() {
   return <PhilosophyBuilder />;
 }

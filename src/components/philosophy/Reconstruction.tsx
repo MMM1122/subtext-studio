@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, History, Plus, Trash2 } from "lucide-react";
 import {
   REFLECTION_HINTS,
   REFLECTION_LABELS,
@@ -17,7 +17,7 @@ import {
   type TimelineKind,
   type Uncertainty,
 } from "@/features/philosophy/types";
-import { useReflections, useTimeline } from "@/lib/philosophy/hooks";
+import { useReflections, useSnapshots, useTimeline } from "@/lib/philosophy/hooks";
 import {
   addReflection,
   addTimelineEntry,
@@ -28,6 +28,7 @@ import {
   updateTimelineEntry,
 } from "@/lib/philosophy/repo";
 import { useT } from "@/stores/philosophy";
+import { deleteSnapshot, saveSnapshot } from "@/lib/philosophy/repo2";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { BufferedInput, Select } from "@/components/ui/field";
@@ -37,11 +38,14 @@ import { PhilPage, Field } from "./common";
 
 const KIND_TONE: Record<TimelineKind, string> = {
   "previous-belief": "bg-muted",
+  book: "bg-[#7a6a4f]",
   influence: "bg-gold",
   question: "bg-sage",
   emotion: "bg-[#a5574a]",
   conflict: "bg-[#b0703a]",
+  experience: "bg-[#5e7a6a]",
   "new-knowledge": "bg-[#6b7f99]",
+  interpretation: "bg-[#4f6b4a]",
   "current-belief": "bg-accent",
   unresolved: "bg-line",
 };
@@ -322,6 +326,7 @@ function ReflectionEditor({ r, onDeleted }: { r: Reflection; onDeleted: () => vo
           <BufferedInput value={r.uncertaintyNote} onCommit={(v) => set({ uncertaintyNote: v })} />
         </Field>
       </div>
+      <ReflectionVersions r={r} />
       <div className="flex justify-between">
         <p className="text-[11.5px] text-muted">{zh ? "自动保存在本地" : "Saved locally as you type"}</p>
         <Button size="sm" variant="danger" onClick={() => setConfirm(true)}>
@@ -339,6 +344,67 @@ function ReflectionEditor({ r, onDeleted }: { r: Reflection; onDeleted: () => vo
           onDeleted();
         }}
       />
+    </div>
+  );
+}
+
+function ReflectionVersions({ r }: { r: Reflection }) {
+  const { lang } = useT();
+  const zh = lang === "zh";
+  const snaps = useSnapshots(r.id);
+  const [view, setView] = useState<string | null>(null);
+  const FIELDS: [keyof Reflection, string, string][] = [
+    ["younger", "Younger self", "过去的自己"],
+    ["present", "Present self", "现在的自己"],
+    ["remembered", "Remembered experience", "记忆中的经历"],
+    ["interpretation", "Current interpretation", "当前的诠释"],
+    ["evidence", "Supporting evidence", "支持证据"],
+    ["alternative", "Alternative explanation", "替代解释"],
+  ];
+  return (
+    <div className="phil-rule border-t pt-3">
+      <div className="mb-1.5 flex items-center gap-2">
+        <span className="phil-kicker">{zh ? "版本历史" : "Version history"}</span>
+        <Button size="sm" variant="outline" onClick={() => saveSnapshot("reflection", r.id, r)}>
+          <History size={12} /> {zh ? "保存当前版本" : "Save this version"}
+        </Button>
+      </div>
+      {!snaps?.length ? (
+        <p className="text-[12px] text-muted">{zh ? "保存版本，以便日后比较你的诠释如何变化。" : "Save versions to compare later how your interpretation changed."}</p>
+      ) : (
+        <ul className="space-y-1 text-[12.5px]">
+          {snaps.map((s) => {
+            const d = s.data as Reflection;
+            return (
+              <li key={s.id} className="rounded border border-line p-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button className="text-ink hover:underline" onClick={() => setView(view === s.id ? null : s.id)} aria-expanded={view === s.id}>
+                    {new Date(s.createdAt).toLocaleString(zh ? "zh-CN" : "en")}
+                  </button>
+                  <span className="ml-auto flex gap-1">
+                    <Button size="sm" variant="ghost" onClick={() => updateReflection(r.id, Object.fromEntries(FIELDS.map(([k]) => [k, d[k]])) as Partial<Reflection>)}>
+                      {zh ? "恢复" : "Restore"}
+                    </Button>
+                    <Button size="sm" variant="ghost" aria-label={zh ? "删除版本" : "Delete version"} onClick={() => deleteSnapshot(s.id)}>
+                      <Trash2 size={12} />
+                    </Button>
+                  </span>
+                </div>
+                {view === s.id && (
+                  <dl className="mt-1 grid gap-1 md:grid-cols-2">
+                    {FIELDS.map(([k, en, zhL]) => (
+                      <div key={k}>
+                        <dt className="text-[11px] text-muted">{zh ? zhL : en}</dt>
+                        <dd className={cn("text-ink", String(d[k] ?? "") !== String(r[k] ?? "") && "bg-gold/10")}>{String(d[k] ?? "") || "—"}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

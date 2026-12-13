@@ -74,6 +74,14 @@ export const SEED_NODES: SeedNode[] = [
   n("q-suffering", "question", "Is suffering necessary for growth?", "苦难是成长的必要条件吗？", "", "", { x: X(1.2), y: 780 }),
   n("q-sacrifice", "question", "Can creativity justify personal sacrifice?", "创造能否为个人牺牲辩护？", "", "", { x: X(5.4), y: 780 }),
   n("q-solitude", "question", "Is solitude necessary for freedom?", "独处是自由的必要条件吗？", "", "", { x: X(3), y: 780 }),
+  // v2 additions (Architecture of Thought)
+  n("genealogy", "book", "On the Genealogy of Morality (1887)", "《论道德的谱系》（1887）", "Third Essay: what do ascetic ideals mean? §28 closes on suffering and meaning.", "第三篇：禁欲理想意味着什么？第28节以苦难与意义作结。", { x: X(1.6), y: 940 }, "nietzsche"),
+  n("ascetic", "concept", "Ascetic ideal", "禁欲理想", "An interpretation that gives suffering a meaning — at the price of turning will against life (Nietzsche's diagnosis).", "一种赋予苦难意义的诠释——代价是让意志转而反对生命（尼采的诊断）。", { x: X(2.6), y: 940 }, "nietzsche"),
+  n("q-construct", "question", "Why is the same challenge suffering for one person and enjoyment for another?", "为什么同样的挑战对一个人是痛苦、对另一个人却是享受？", "Central question of The Construction of Suffering.", "“痛苦的认知建构”模块的核心问题。", { x: X(3.6), y: 1080 }),
+  n("paper-effort", "paper", "Inzlicht, Shenhav & Olivola (2018) — The Effort Paradox", "Inzlicht、Shenhav 与 Olivola（2018）——努力悖论", "Trends in Cognitive Sciences 22(4). Reviews evidence that effort is both costly and, in some contexts, valued.", "《认知科学趋势》22(4)。综述了努力既有成本、又在某些情境中被珍视的证据。", { x: X(4.8), y: 940 }),
+  n("model-s", "model", "S = f(D, E, I, M, A, C, P, X)", "S = f(D, E, I, M, A, C, P, X)", "Conceptual hypothesis for subjective suffering — not a validated law. See Mathematical Modeling.", "关于主观痛苦的概念性假设——并非经过验证的定律。见“数学建模”。", { x: X(4.8), y: 1220 }),
+  n("asm-meaning", "assumption", "Meaning is what makes suffering bearable", "意义使苦难变得可以承受", "An assumption read into GM III §28; the user's critique asks whether meaning is sufficient.", "从《谱系》第三篇第28节读出的假设；用户的批判追问意义是否足够。", { x: X(2.6), y: 1220 }),
+  n("counter-discovery", "counterargument", "One may seek discovery, not suffering", "人可能追求的是发现，而非苦难", "User-originated proposition: voluntary difficulty need not mean valuing suffering.", "用户原创命题：自愿承受困难并不等于珍视苦难。", { x: X(3.6), y: 1360 }),
 ];
 
 const e = (
@@ -140,4 +148,24 @@ export const SEED_EDGES: SeedEdge[] = [
   e("comp-simp-qsol", "simplicity", "q-solitude", "complementarity", "interpretive", "Walden's experiment bears on this question, though it was never total isolation.", "瓦尔登实验与此问题相关，尽管它从来不是完全的隔绝。"),
   e("comp-lifecost-simp", "arg-lifecost", "simplicity", "agreement", "interpretive", "The life-cost argument supports simplicity.", "生命代价论证支持简朴。"),
   e("comp-nosuicide-absurd", "arg-nosuicide", "absurd", "agreement", "interpretive", "The argument keeps the absurd alive.", "此论证让荒诞保持鲜活。"),
+  // v2: the six seed tensions (interpretive contrasts between frameworks)
+  e("t-schop-nietz", "schopenhauer", "nietzsche", "contradiction", "interpretive", "Tension: liberation from desire versus affirmation of life.", "张力：从欲望中解脱 vs. 肯定生命。"),
+  e("t-nietz-camus", "nietzsche", "camus", "contradiction", "interpretive", "Tension: value creation versus lucid confrontation with absurdity.", "张力：创造价值 vs. 清醒地直面荒诞。"),
+  e("t-thoreau-rand", "thoreau", "rand", "contradiction", "interpretive", "Tension: simplicity versus productive achievement.", "张力：简朴 vs. 生产性成就。"),
+  e("t-schop-rand", "schopenhauer", "rand", "contradiction", "interpretive", "Tension: compassion versus rational self-interest.", "张力：同情 vs. 理性的自利。"),
+  e("t-rand-maugham", "rand", "maugham", "contradiction", "interpretive", "Tension: rational independence versus artistic obsession.", "张力：理性的独立 vs. 艺术的执念。"),
+  e("t-thoreau-maugham", "thoreau", "maugham", "contradiction", "interpretive", "Tension: individual freedom and social responsibility.", "张力：个人自由与社会责任。"),
+  e("v2-nietz-gen", "nietzsche", "genealogy", "source", "documented", "Nietzsche's book (1887).", "尼采的著作（1887）。"),
+  e("v2-gen-ascetic", "genealogy", "ascetic", "source", "documented", "Analysed in the Third Essay.", "在第三篇中分析。"),
+  e("v2-ascetic-asm", "ascetic", "asm-meaning", "source", "interpretive", "A reading of GM III §28.", "对《谱系》第三篇第28节的一种解读。"),
+  e("v2-counter-asm", "counter-discovery", "asm-meaning", "criticism", "personal", "User-originated critique (Challenging Nietzsche's Premise).", "用户原创的批判（挑战尼采的前提）。"),
+  e("v2-paper-q", "paper-effort", "q-construct", "empirical", "documented", "Reviewed evidence that effort can add value bears on the question; it does not answer it.", "关于努力可以增加价值的综述证据与此问题相关，但并未回答它。"),
+  e("v2-model-q", "model-s", "q-construct", "causation", "personal", "Hypothesised causal structure, not evidence.", "假设的因果结构，并非证据。"),
+  e("v2-counter-q", "counter-discovery", "q-construct", "complementarity", "personal", "One candidate answer.", "一个候选答案。"),
 ];
+
+/** Seed rows added in schema v2; inserted once into graphs that were seeded under v1. */
+export const SEED_V2_IDS = new Set<string>([
+  ...["genealogy", "ascetic", "q-construct", "paper-effort", "model-s", "asm-meaning", "counter-discovery"].map((x) => `seed-${x}`),
+  ...["t-schop-nietz", "t-nietz-camus", "t-thoreau-rand", "t-schop-rand", "t-rand-maugham", "t-thoreau-maugham", "v2-nietz-gen", "v2-gen-ascetic", "v2-ascetic-asm", "v2-counter-asm", "v2-paper-q", "v2-model-q", "v2-counter-q"].map((x) => `seed-e-${x}`),
+]);

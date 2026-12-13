@@ -88,6 +88,18 @@ export const SOURCES: Source[] = [
     note: l("Public-domain translation of The Gay Science.", "《快乐的科学》的公有领域译本。"),
   },
   {
+    id: "gut-genealogy",
+    type: "primary",
+    title: "The Genealogy of Morals (Zur Genealogie der Moral, 1887), trans. Horace B. Samuel",
+    author: "Friedrich Nietzsche",
+    year: "1913 translation",
+    publisher: "Project Gutenberg #52319",
+    url: "https://www.gutenberg.org/ebooks/52319",
+    frameworks: ["nietzsche"],
+    note: l("Public-domain translation. The Third Essay asks what ascetic ideals mean; §28 is the starting point of the Construction of Suffering module.", "公版译本。第三篇追问禁欲理想意味着什么；第28节是“痛苦的认知建构”模块的起点。"),
+    publicDomain: true,
+  },
+  {
     id: "gut-bge",
     type: "primary",
     title: "Beyond Good and Evil (trans. Helen Zimmern)",

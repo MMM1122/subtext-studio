@@ -59,6 +59,8 @@ const EDGE_COLOR: Record<EdgeKind, string> = {
   influence: "#b49a65",
   similarity: "#6b7f99",
   criticism: "#b0703a",
+  causation: "#7a5e8a",
+  empirical: "#2f6f73",
   source: "var(--line)",
 };
 const BASIS_DASH: Record<EdgeBasis, string | undefined> = { documented: undefined, interpretive: "7 5", personal: "2 4" };
@@ -76,9 +78,14 @@ const KIND_SHAPE: Record<NodeKind, string> = {
   philosopher: "rounded-md px-3 py-2 min-w-[150px] text-[14px] serif",
   book: "rounded-sm border-l-4 px-3 py-1.5 min-w-[150px] text-[13px] serif italic",
   concept: "rounded-full px-3.5 py-1.5 text-[13px]",
+  assumption: "rounded-sm border-dotted px-3 py-1.5 text-[12.5px] max-w-[200px] italic",
   argument: "rounded-md px-3 py-1.5 text-[12.5px] max-w-[200px]",
+  counterargument: "rounded-md border-l-4 border-l-[#a5574a] px-3 py-1.5 text-[12.5px] max-w-[200px]",
   question: "rounded-xl px-3 py-1.5 text-[12.5px] italic max-w-[210px]",
   belief: "rounded-md border-dashed px-3 py-1.5 text-[12.5px] max-w-[210px]",
+  experience: "rounded-2xl border-dashed px-3 py-1.5 text-[12.5px] max-w-[210px]",
+  paper: "rounded-sm border-t-4 border-t-[#2f6f73] px-3 py-1.5 text-[12.5px] max-w-[220px]",
+  model: "rounded-sm px-3 py-1.5 font-mono text-[12px] max-w-[220px]",
 };
 
 const ThoughtNodeView = memo(function ThoughtNodeView({ data, selected }: NodeProps<TNode>) {

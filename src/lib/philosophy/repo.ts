@@ -1,5 +1,5 @@
 import { newId, now } from "@/lib/utils/id";
-import { SEED_EDGES, SEED_NODES } from "@/features/philosophy/content/network-seed";
+import { SEED_EDGES, SEED_NODES, SEED_V2_IDS } from "@/features/philosophy/content/network-seed";
 import type {
   BeliefItem,
   BeliefKind,
@@ -22,6 +22,7 @@ import { getPhilDB, patch } from "./db";
 /* ---------------- Thought network ---------------- */
 
 const SEED_FLAG = "networkSeeded";
+const SEED_FLAG_V2 = "networkSeededV2";
 
 function seedRows(): { nodes: ThoughtNode[]; edges: ThoughtEdge[] } {
   const t = now();
@@ -35,7 +36,21 @@ function seedRows(): { nodes: ThoughtNode[]; edges: ThoughtEdge[] } {
 export async function ensureNetworkSeed(): Promise<boolean> {
   const db = getPhilDB();
   return db.transaction("rw", db.nodes, db.edges, db.meta, async () => {
-    if (await db.meta.get(SEED_FLAG)) return false;
+    if (await db.meta.get(SEED_FLAG)) {
+      // v2 migration: add the new curated tension nodes/edges once, without touching user edits.
+      if (await db.meta.get(SEED_FLAG_V2)) return false;
+      const { nodes, edges } = seedRows();
+      const haveN = new Set((await db.nodes.toArray()).map((x) => x.id));
+      const haveE = new Set((await db.edges.toArray()).map((x) => x.id));
+      const addN = nodes.filter((x) => SEED_V2_IDS.has(x.id) && !haveN.has(x.id));
+      const allN = new Set([...haveN, ...addN.map((x) => x.id)]);
+      const addE = edges.filter((x) => SEED_V2_IDS.has(x.id) && !haveE.has(x.id) && allN.has(x.source) && allN.has(x.target));
+      await db.nodes.bulkPut(addN);
+      await db.edges.bulkPut(addE);
+      await db.meta.put({ id: SEED_FLAG_V2, value: now() });
+      return addN.length + addE.length > 0;
+    }
+    await db.meta.put({ id: SEED_FLAG_V2, value: now() });
     const { nodes, edges } = seedRows();
     await db.nodes.bulkPut(nodes);
     await db.edges.bulkPut(edges);
@@ -207,8 +222,13 @@ export function updateBelief(id: string, changes: Partial<Omit<BeliefItem, "id" 
   return patch<BeliefItem>(getPhilDB().beliefs, id, { ...changes, updatedAt: now() });
 }
 
-export function deleteBelief(id: string) {
-  return getPhilDB().beliefs.delete(id);
+export async function deleteBelief(id: string) {
+  const db = getPhilDB();
+  await db.transaction("rw", db.beliefs, db.beliefLinks, async () => {
+    await db.beliefs.delete(id);
+    await db.beliefLinks.where("source").equals(id).delete();
+    await db.beliefLinks.where("target").equals(id).delete();
+  });
 }
 
 /** Snapshot the whole personal philosophy as a named version. */
