@@ -21,7 +21,7 @@ Tests live in `src/tests/` and run real repositories against an in-memory Indexe
 | `knowledge.test.ts` | Chapter-anchored history (carry-forward, later edits never alter earlier chapters); reader/character discrepancy detection; action-vs-knowledge warnings |
 | `narrative.test.ts` | Independent chronological vs narrative reordering; causes-after-effects and cycle detection; dangling cause cleanup on delete; flashback / flash-forward classification; nonlinearity |
 | `backup.test.ts` | Export → JSON → import round trip creates a new, fully re-keyed project with internally consistent references; invalid and future-schema backups rejected; duplicate & cascade delete; Markdown / text manuscript export; demo seeding is idempotent under concurrent calls |
-| `philosophy.test.ts` | Philosophy Lab: every framework section present in English and Chinese; required references and all four source types; complete qualitative matrix; seven debates × six frameworks; seed graph integrity (documented vs interpretive, no personal seed content); bilingual library search; debate assembly; six decision readings without a verdict; belief version diffs; idempotent concurrent seeding; node delete cascades edges; seed restore; timeline reordering; reflections / decisions / versions / debates persistence; JSON export → import round trip; Markdown export |
+| `philosophy.test.ts` | Philosophy Lab: every framework section present in English and Chinese; required references and all five source types; complete qualitative matrix; seven debates × six frameworks; seed graph integrity (documented vs interpretive, no personal seed content); bilingual library search; debate assembly; six decision readings without a verdict; belief version diffs; idempotent concurrent seeding; node delete cascades edges; seed restore; timeline reordering; reflections / decisions / versions / debates persistence; JSON export → import round trip; Markdown export |
 
 **Result (this build):** 6 files, 39 tests, all passing.
 
@@ -32,6 +32,7 @@ Tests live in `src/tests/` and run real repositories against an in-memory Indexe
 ```bash
 npm run build && npm start &          # or npm run dev
 BASE_URL=http://localhost:3000 python3 e2e/run.py e2e/workflows.py
+BASE_URL=http://localhost:3000 python3 e2e/philosophy.py
 ```
 
 | # | Workflow | Checks |
@@ -51,7 +52,11 @@ BASE_URL=http://localhost:3000 python3 e2e/run.py e2e/workflows.py
 
 ### Philosophy Lab end-to-end (`e2e/philosophy.py`)
 
-Standalone Playwright script (`BASE_URL`, optional `CHROME_PATH`): library search and detail, EN ⇄ 中文 switch, matrix selection and minimum-two rule, thought-network create / analyse / connect / edit, reconstruction timeline and reflection, decision sandbox readings and synthesis, builder version diff, debate reflection, sources; reload persistence for every module; JSON and Markdown export; existing project still opens. **Result (this build): 26 / 26 checks passed, no console errors.**
+The lab suite checks bilingual search, passage links, genre and layout controls, comparison selection, and the graph editor. It also checks reflection, decision, belief version and debate workflows, local persistence, both export formats, and opening an existing manuscript. At phone width it exercises navigation, the comparison dialog, graph search, and creating a connection without dragging.
+
+Use `CHROME_PATH` for a specific browser executable in the lab suite. The writing suite accepts `PLAYWRIGHT_CHANNEL=chrome` for an installed Chrome browser.
+
+All 30 lab checks passed in Chrome against the production build with no console errors.
 
 ## Manual checks performed
 

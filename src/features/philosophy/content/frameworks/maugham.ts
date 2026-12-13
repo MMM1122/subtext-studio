@@ -216,5 +216,5 @@ export const maugham: Framework = {
     l("Is passion chosen, or does it choose us?", "激情是我们选择的，还是它选择了我们？"),
     l("Who has the right to judge a life lived by different values?", "谁有权评判一种以不同价值而活的人生？"),
   ],
-  referenceIds: ["gut-moon", "williams-moral-luck", "maugham-summing-up", "hastings-maugham"],
+  referenceIds: ["gut-moon", "wright-gauguin", "williams-moral-luck", "maugham-summing-up", "hastings-maugham"],
 };

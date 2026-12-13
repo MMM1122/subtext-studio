@@ -3,7 +3,7 @@ import { l } from "./l";
 
 /**
  * Reading list. Every entry is a real, verifiable publication or page.
- * Types: primary text, academic interpretation, author-affiliated interpretation,
+ * Types: primary text, academic interpretation, commentary, author-affiliated interpretation,
  * and "generated" (this lab's own original summaries).
  */
 export const SOURCES: Source[] = [
@@ -224,7 +224,7 @@ export const SOURCES: Source[] = [
   },
   {
     id: "schulz-pond",
-    type: "academic",
+    type: "commentary",
     title: "Pond Scum",
     author: "Kathryn Schulz (The New Yorker)",
     year: "2015",
@@ -282,8 +282,19 @@ export const SOURCES: Source[] = [
     note: l("Uses a Gauguin-like painter to argue that justification can depend on luck.", "以类似高更的画家为例，论证正当性可能取决于运气。"),
   },
   {
-    id: "hastings-maugham",
+    id: "wright-gauguin",
     type: "academic",
+    title: "References to Gauguin paintings in Somerset Maugham’s The moon and sixpence",
+    author: "Laurence Wright",
+    year: "2014",
+    publisher: "Literator 35(1), a1141",
+    url: "https://literator.org.za/index.php/literator/article/view/1141",
+    frameworks: ["maugham"],
+    note: l("Compares the paintings described in the novel with works by Gauguin. Where does Maugham depart from his model?", "对照小说中的画作描写与高更的作品，探讨毛姆如何改写现实原型。"),
+  },
+  {
+    id: "hastings-maugham",
+    type: "commentary",
     title: "The Secret Lives of Somerset Maugham",
     author: "Selina Hastings",
     year: "2009",

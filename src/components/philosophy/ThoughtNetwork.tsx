@@ -24,7 +24,7 @@ import {
   type NodeChangeset,
   type NodeProps,
 } from "@xyflow/react";
-import { ArrowLeftRight, Plus, RotateCcw, Search, Trash2, X } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, Plus, RotateCcw, Search, SlidersHorizontal, Trash2, X } from "lucide-react";
 import { FRAMEWORK_LIST, FRAMEWORKS } from "@/features/philosophy/content/frameworks";
 import { EDGE_BASIS_LABELS, EDGE_KIND_LABELS, NODE_KIND_LABELS } from "@/features/philosophy/i18n";
 import { analyseNode } from "@/features/philosophy/logic";
@@ -59,7 +59,7 @@ const EDGE_COLOR: Record<EdgeKind, string> = {
   influence: "#b49a65",
   similarity: "#6b7f99",
   criticism: "#b0703a",
-  source: "var(--line)",
+  source: "var(--sage)",
 };
 const BASIS_DASH: Record<EdgeBasis, string | undefined> = { documented: undefined, interpretive: "7 5", personal: "2 4" };
 
@@ -74,7 +74,7 @@ type TNode = Node<NodeData, "thought">;
 
 const KIND_SHAPE: Record<NodeKind, string> = {
   philosopher: "rounded-md px-3 py-2 min-w-[150px] text-[14px] serif",
-  book: "rounded-sm border-l-4 px-3 py-1.5 min-w-[150px] text-[13px] serif italic",
+  book: "rounded-sm border-l-4 px-3 py-1.5 min-w-[150px] max-w-[194px] text-[13px] serif italic",
   concept: "rounded-full px-3.5 py-1.5 text-[13px]",
   argument: "rounded-md px-3 py-1.5 text-[12.5px] max-w-[200px]",
   question: "rounded-xl px-3 py-1.5 text-[12.5px] italic max-w-[210px]",
@@ -122,18 +122,24 @@ function FloatingEdge({ id, source, target, markerEnd, style, label, labelStyle,
   const s = useInternalNode(source);
   const t = useInternalNode(target);
   if (!s || !t) return null;
-  const sp = borderPoint(s, centre(t));
-  const tp = borderPoint(t, centre(s));
-  const [path, labelX, labelY] = getStraightPath({ sourceX: sp.x, sourceY: sp.y, targetX: tp.x, targetY: tp.y });
+  const from = centre(s);
+  const to = centre(t);
+  const span = Math.abs(to.x - from.x);
+  // Keep long links from passing through other thinkers on the same row.
+  const arc = s.data.kind === "philosopher" && t.data.kind === "philosopher" && span > 420 && Math.abs(to.y - from.y) < 60;
+  const bend = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 + Math.min(158, span * 0.16) };
+  const sp = borderPoint(s, arc ? bend : to);
+  const tp = borderPoint(t, arc ? bend : from);
+  const [line, midX, midY] = getStraightPath({ sourceX: sp.x, sourceY: sp.y, targetX: tp.x, targetY: tp.y });
   return (
     <BaseEdge
       id={id}
-      path={path}
+      path={arc ? `M ${sp.x} ${sp.y} Q ${bend.x} ${bend.y} ${tp.x} ${tp.y}` : line}
       markerEnd={markerEnd}
       style={style}
       label={label}
-      labelX={labelX}
-      labelY={labelY}
+      labelX={arc ? (midX + bend.x) / 2 : midX}
+      labelY={arc ? (midY + bend.y) / 2 : midY}
       labelStyle={labelStyle}
       labelBgStyle={labelBgStyle}
       labelBgPadding={labelBgPadding}
@@ -167,6 +173,7 @@ function NetworkInner() {
   const [edgeFilter, setEdgeFilter] = useState<EdgeKind[]>([...EDGE_KINDS]);
   const [basisFilter, setBasisFilter] = useState<EdgeBasis[]>([...EDGE_BASES]);
   const [q, setQ] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [newKind, setNewKind] = useState<NodeKind>("belief");
   const [newTitle, setNewTitle] = useState("");
   const [nodes, setNodes] = useState<TNode[]>([]);
@@ -244,6 +251,7 @@ function NetworkInner() {
     if (lang === "zh") await updateNode(n.id, { titleZh: title });
     if (!kindFilter.includes(newKind)) setKindFilter([...kindFilter, newKind]);
     setNewTitle("");
+    setQ("");
     setSelectedEdge(null);
     setSelectedNode(n.id);
   };
@@ -252,10 +260,17 @@ function NetworkInner() {
 
   const nodeRow = selectedNode ? nodesDb.find((n) => n.id === selectedNode) : undefined;
   const edgeRow = selectedEdge ? edgesDb.find((e) => e.id === selectedEdge) : undefined;
+  const matches = nodes.filter((n) => !n.data.dimmed);
+  const filterCount = NODE_KINDS.length + EDGE_KINDS.length + EDGE_BASES.length - kindFilter.length - edgeFilter.length - basisFilter.length;
+  const locate = (id: string) => {
+    setSelectedNode(id);
+    setSelectedEdge(null);
+    void flow.fitView({ nodes: [{ id }], minZoom: 1, maxZoom: 1.1 });
+  };
   const toggle = <T,>(arr: T[], v: T, all: readonly T[]) => (arr.includes(v) ? arr.filter((x) => x !== v) : all.filter((x) => x === v || arr.includes(x)));
 
   return (
-    <div className="flex h-full min-h-[640px] flex-col">
+    <div className="thought-canvas flex h-full min-h-[640px] flex-col">
       <div className="phil-rule border-b px-4 py-3 md:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -263,7 +278,7 @@ function NetworkInner() {
             <h1 className="serif text-[24px] text-ink">{t("network")}</h1>
           </div>
           <form
-            className="flex flex-wrap items-center gap-2"
+            className="node-form flex flex-wrap items-center gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               void createNode();
@@ -283,6 +298,7 @@ function NetworkInner() {
             <Button
               size="sm"
               variant="ghost"
+              aria-label={lang === "zh" ? "恢复被删除的种子节点" : "Restore deleted seed nodes"}
               title={lang === "zh" ? "恢复被删除的种子节点" : "Restore deleted seed nodes"}
               onClick={async () => {
                 const n = await restoreSeedNetwork();
@@ -293,11 +309,37 @@ function NetworkInner() {
             </Button>
           </form>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11.5px]">
-          <div className="relative">
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <form className="relative flex min-w-0 flex-1 items-center gap-1 md:max-w-80"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!q.trim() || !matches.length) return;
+              const index = matches.findIndex((n) => n.id === selectedNode);
+              locate(matches[(index + 1) % matches.length].id);
+            }}>
             <Search size={13} className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="h-7 w-40 pl-7 text-xs" />
+            <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="h-8 min-w-0 pl-7 text-sm" />
+            {q.trim() && (
+              <Button type="submit" size="sm" variant="outline" disabled={!matches.length} aria-label={lang === "zh" ? "下一个匹配项" : "Next match"}>
+                <span aria-live="polite">{matches.length}</span><ArrowRight size={14} />
+              </Button>
+            )}
+          </form>
+          <Button size="sm" variant="outline" className="h-8" aria-controls="network-filters" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
+            <SlidersHorizontal size={14} /> {lang === "zh" ? "筛选" : "Filters"}{filterCount > 0 && ` (${filterCount})`}
+          </Button>
+          <div className="ml-auto hidden flex-wrap items-center gap-3 text-xs text-muted xl:flex">
+            {EDGE_BASES.map((b) => (
+              <span className="inline-flex items-center gap-1" key={b}>
+                <svg width="18" height="4" aria-hidden>
+                  <line y1="2" x2="18" y2="2" stroke="currentColor" strokeWidth="1.6" strokeDasharray={BASIS_DASH[b]} />
+                </svg>
+                {tl(EDGE_BASIS_LABELS[b])}
+              </span>
+            ))}
           </div>
+        </div>
+        <div id="network-filters" className={cn("mt-3 flex-wrap items-center gap-x-4 gap-y-2 text-[11.5px]", filtersOpen ? "flex" : "hidden")}>
           <div className="flex flex-wrap items-center gap-1" role="group" aria-label={lang === "zh" ? "节点类型筛选" : "Node type filter"}>
             {NODE_KINDS.map((k) => (
               <button key={k} aria-pressed={kindFilter.includes(k)} onClick={() => setKindFilter(toggle(kindFilter, k, NODE_KINDS))} className={cn("h-6 rounded border px-1.5", kindFilter.includes(k) ? "border-accent/60 text-ink" : "border-line text-muted line-through")}>
@@ -327,7 +369,7 @@ function NetworkInner() {
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <div ref={wrapRef} className="relative min-h-[460px] flex-1">
+        <div ref={wrapRef} className="relative min-h-[390px] min-w-0 flex-1">
           {nodesDb.length === 0 ? (
             <EmptyState title={lang === "zh" ? "网络是空的" : "The network is empty"} action={<Button onClick={() => void restoreSeedNetwork()}>{lang === "zh" ? "载入种子网络" : "Load seed network"}</Button>}>
               {lang === "zh" ? "添加一个节点，或载入策划的种子网络。" : "Add a node above, or load the curated seed network."}
@@ -361,26 +403,26 @@ function NetworkInner() {
               connectionMode={ConnectionMode.Loose}
               deleteKeyCode={null}
               fitView
-              fitViewOptions={{ padding: 0.15, maxZoom: 1 }}
+              fitViewOptions={{ padding: 0.1, minZoom: 0.8, maxZoom: 1 }}
               proOptions={{ hideAttribution: true }}
               minZoom={0.2}
             >
               <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="var(--line)" />
-              <Controls showInteractive={false} />
+              <Controls showInteractive={false} fitViewOptions={{ padding: 0.1 }} />
               <MiniMap pannable zoomable nodeColor={(n) => (n.data as NodeData).color ?? "var(--sage)"} maskColor="color-mix(in srgb, var(--bg) 70%, transparent)" />
             </ReactFlow>
           )}
-          <p className="pointer-events-none absolute bottom-2 left-1/2 hidden -translate-x-1/2 rounded bg-bg/90 px-2 py-1 text-[11px] text-muted md:block">
+          <p className="pointer-events-none absolute bottom-3 left-16 hidden max-w-80 rounded bg-bg/90 px-2 py-1 text-xs text-muted xl:block">
             {lang === "zh" ? "拖动节点底部的圆点到另一个节点以建立连接 · 点击节点查看分析" : "Drag from a node's dot to another node to connect · click a node for analysis"}
           </p>
         </div>
-        <aside className="phil-rule max-h-[60vh] w-full shrink-0 overflow-y-auto border-t bg-bg lg:max-h-none lg:w-[360px] lg:border-l lg:border-t-0">
+        <aside key={nodeRow?.id ?? edgeRow?.id ?? "legend"} className="graph-inspector" data-open={Boolean(nodeRow || edgeRow)}>
           {nodeRow ? (
-            <NodePanel key={nodeRow.id} node={nodeRow} nodes={nodesDb} edges={edgesDb} onSelectNode={setSelectedNode} onSelectEdge={(id) => { setSelectedEdge(id); setSelectedNode(null); }} onClose={() => setSelectedNode(null)} />
+            <NodePanel key={nodeRow.id} node={nodeRow} nodes={nodesDb} edges={edgesDb} onSelectNode={locate} onSelectEdge={(id) => { setSelectedEdge(id); setSelectedNode(null); }} onClose={() => setSelectedNode(null)} />
           ) : edgeRow ? (
             <EdgePanel key={edgeRow.id} edge={edgeRow} nodes={nodesDb} onClose={() => setSelectedEdge(null)} />
           ) : (
-            <Legend />
+            <Legend onLocate={locate} nodes={nodesDb.filter((n) => visibleIds.has(n.id) && n.kind === "philosopher")} />
           )}
         </aside>
       </div>
@@ -388,14 +430,22 @@ function NetworkInner() {
   );
 }
 
-function Legend() {
+function Legend({ nodes, onLocate }: { nodes: ThoughtNode[]; onLocate: (id: string) => void }) {
   const { tl, lang } = useT();
   return (
     <div className="space-y-4 p-4 text-[13px] text-muted">
+      {nodes.length > 0 && (
+        <Field label={lang === "zh" ? "定位思想家" : "Find a thinker"}>
+          <Select value="" onChange={(e) => onLocate(e.target.value)}>
+            <option disabled value="">{lang === "zh" ? "选择节点" : "Go to a node…"}</option>
+            {nodes.map((n) => <option key={n.id} value={n.id}>{lang === "zh" && n.titleZh ? n.titleZh : n.title}</option>)}
+          </Select>
+        </Field>
+      )}
       <p className="leading-relaxed">
         {lang === "zh"
-          ? "实线表示有据可查的历史关系（例如尼采读过叔本华）；虚线表示诠释性的概念关联；点线表示你自己建立的连接。请勿把诠释误认为历史事实。"
-          : "Solid lines mark documented historical relations (e.g. Nietzsche read Schopenhauer). Dashed lines mark interpretive conceptual associations. Dotted lines are your own links. Interpretations should never be read as historical fact."}
+          ? "实线表示有文献依据的关系，如尼采读过叔本华。虚线表示诠释性关联，点线表示你自己的连接。"
+          : "Solid lines show documented links, such as Nietzsche’s reading of Schopenhauer. Dashes mark interpretations and dots mark your own links."}
       </p>
       <ul className="space-y-1.5">
         {EDGE_KINDS.map((k) => (
@@ -427,6 +477,7 @@ function NodePanel({
 }) {
   const { t, tl, lang } = useT();
   const [confirm, setConfirm] = useState(false);
+  const [target, setTarget] = useState("");
   const a = useMemo(() => analyseNode(node.id, nodes, edges), [node.id, nodes, edges]);
   const zh = lang === "zh";
   const titleVal = zh ? (node.titleZh ?? node.title) : node.title;
@@ -473,6 +524,21 @@ function NodePanel({
       <Field label={t("notes")}>
         <BufferedInput multiline rows={3} value={notesVal} onCommit={(v) => void updateNode(node.id, zh ? { notesZh: v } : { notes: v })} aria-label={t("notes")} />
       </Field>
+      {nodes.length > 1 && (
+        <form className="flex items-end gap-2" onSubmit={async (event) => {
+          event.preventDefault();
+          if (target && byId.has(target)) onSelectEdge((await addEdge(node.id, target)).id);
+        }}>
+          <label className="min-w-0 flex-1 text-xs text-muted">
+            {zh ? "连接至" : "Connect to"}
+            <Select className="mt-1" value={target} onChange={(event) => setTarget(event.target.value)}>
+              <option value="" disabled>{zh ? "选择节点" : "Choose a node"}</option>
+              {nodes.filter((n) => n.id !== node.id).map((n) => <option key={n.id} value={n.id}>{label(n)}</option>)}
+            </Select>
+          </label>
+          <Button type="submit" disabled={!byId.has(target)}>{zh ? "连接" : "Connect"}</Button>
+        </form>
+      )}
       {node.frameworkId && (
         <Link href={`/philosophy/library/${node.frameworkId}`} className="inline-flex items-center gap-1.5 text-[12.5px] text-accent-ink underline underline-offset-2">
           <FrameworkDot id={node.frameworkId} /> {t("readMore")}: {tl(FRAMEWORKS[node.frameworkId].thinker)}

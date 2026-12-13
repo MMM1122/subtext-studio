@@ -2,7 +2,11 @@
 
 *Deconstruction, Conflict, and Reconstruction.*
 
-An intellectual exploration environment at `/philosophy`, integrating philosophy, literature, cognitive science and decision-making. It is not a book-summary site: every module asks you to examine, compare, challenge and rebuild. The whole lab is available in **English and 简体中文** (toggle in the header).
+Open **Philosophy Lab** from the manuscript library or visit `/philosophy`. Choose **English** or **简体中文** in the header.
+
+Start with a portrait and its question, or use **Search library** to jump to a passage in either language. On a phone, open the navigation menu to move between tools. In the comparison matrix, tap the framework and dimension counts to change your selection, then tap a row heading to read the selected perspectives together.
+
+In the thought network, search and press Enter to move between matches. To connect ideas, drag between handles or select a node, choose a destination under **Connect to**, and press **Connect**. You can edit the relationship and its basis in the panel.
 
 ## Modules
 
@@ -15,7 +19,7 @@ An intellectual exploration environment at `/philosophy`, integrating philosophy
 | **Decision Sandbox** | Describe a scenario (context, actions, constraints, values, uncertainties, consequences, opportunity costs). Six framework readings pose specific questions about each of your actions; tensions between frameworks are shown; no winner is chosen. Respond to each reading, then write your own synthesis. |
 | **Personal Philosophy** | Beliefs, values, principles, assumptions, counterexamples, contradictions, evidence and open questions, each explicitly marked accepted / rejected / uncertain / under revision and optionally linked to frameworks. Save named versions; compare any version with another or with the present (status composition bars plus an itemised diff). |
 | **Debate Studio** | Seven questions; choose two or more frameworks. Seven steps: position, assumptions, supporting argument, counterargument (drawn from the most opposed selected framework), possible rebuttal, unresolved issue, personal reflection (saved). |
-| **Reading & Sources** | Primary texts (public-domain status marked, Project Gutenberg links), academic interpretations (Stanford Encyclopedia of Philosophy, peer-reviewed books and articles), author-affiliated sources (Ayn Rand Institute) and the lab's own generated analysis — each clearly labelled; filter and search. |
+| **Reading & Sources** | Primary texts (public-domain status marked, Project Gutenberg links), academic interpretations (Stanford Encyclopedia of Philosophy, peer-reviewed books and articles), criticism and biography, author-affiliated sources (Ayn Rand Institute) and the lab's own generated analysis — each clearly labelled; filter and search. |
 
 ## Content principles
 
@@ -26,4 +30,4 @@ An intellectual exploration environment at `/philosophy`, integrating philosophy
 
 ## Privacy
 
-All personal content is stored only in this browser's IndexedDB database `subtext-philosophy` — separate from manuscript projects and never included in project backups. There is no login, server database or paid API. Export from the lab's ⋯ menu: JSON (validated, re-importable with *merge* or *replace*) or Markdown. No demo content contains autobiographical information.
+All personal content stays in this browser's IndexedDB database `subtext-philosophy`, separate from manuscripts and project backups. The lab requires no account, server database or paid API. Open **Export** in the lab header to download Markdown notes or a JSON backup. When importing JSON, choose *Merge* to keep other records or *Replace* to clear the current lab first. The demo contains no autobiographical information.

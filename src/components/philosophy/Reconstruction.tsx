@@ -58,8 +58,8 @@ export function ReconstructionStudio() {
       title={t("reconstruction")}
       intro={
         zh
-          ? "记录你的思想如何变化：过去的信念、阅读的影响、引发的问题、情绪反应、冲突的假设、新的知识与经验、当前的信念与未解决的问题。这里不会预填任何个人内容，一切只保存在本浏览器中。"
-          : "Trace how your thinking has changed: previous beliefs, influences, questions raised, emotional responses, conflicting assumptions, new knowledge and experience, current beliefs and unresolved questions. Nothing here is pre-filled, and everything stays in this browser."
+          ? "是什么改变了你的想法？从过去和现在的视角，重新审视一段经历。记录仅保存在本浏览器中。"
+          : "What changed your mind? Revisit an experience from two points in your life. Your entries stay in this browser."
       }
     >
       <Tabs<Tab>

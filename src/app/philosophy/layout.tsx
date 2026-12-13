@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "./philosophy.css";
 import { PhilosophyShell } from "@/components/philosophy/PhilosophyShell";
 
 export const metadata: Metadata = {

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Download, X } from "lucide-react";
+import { ChevronRight, Download, SlidersHorizontal } from "lucide-react";
 import { FRAMEWORKS } from "@/features/philosophy/content/frameworks";
 import { DIMENSION_LABELS } from "@/features/philosophy/content/matrix";
 import { BASIS_LABELS } from "@/features/philosophy/i18n";
@@ -9,6 +9,7 @@ import { frameworkConflicts, matrixMarkdown, matrixRows } from "@/features/philo
 import { MATRIX_DIMENSIONS, type Basis, type FrameworkId, type MatrixDimension } from "@/features/philosophy/types";
 import { useT } from "@/stores/philosophy";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { Notice } from "@/components/ui/misc";
 import { downloadFile } from "@/lib/export/download";
 import { cn } from "@/lib/utils/text";
@@ -19,6 +20,7 @@ export function ComparativeMatrix() {
   const [fw, setFw] = useState<FrameworkId[]>(["schopenhauer", "nietzsche", "camus"]);
   const [dims, setDims] = useState<MatrixDimension[]>([...MATRIX_DIMENSIONS]);
   const [focus, setFocus] = useState<MatrixDimension | null>(null);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [basisFilter, setBasisFilter] = useState<Basis | "all">("all");
   const enough = fw.length >= 2;
   const rows = matrixRows(fw, dims);
@@ -31,16 +33,20 @@ export function ComparativeMatrix() {
       title={t("matrix")}
       intro={
         lang === "zh"
-          ? "选择两个或更多框架进行比较。每个单元格都是一段定性的原创转述，并标明其依据（文本论证、诠释性、人物/叙事）。这里没有打分：哲学立场不是可以测量的数值。"
-          : "Select two or more frameworks to compare. Each cell is a short qualitative paraphrase labelled by its basis (argued in text, interpretive, or character/narrative). There are no scores: philosophical positions are not measurements."
+          ? "选择至少两位思想家，点击比较维度以细读各方观点及其依据。"
+          : "Select at least two thinkers, then open a question for a closer comparison. Each reading shows its basis."
       }
       actions={
-        <Button size="sm" variant="outline" disabled={!enough} onClick={() => downloadFile("philosophy-matrix.md", matrixMarkdown(fw, dims, lang), "text/markdown;charset=utf-8")}>
+        <Button size="sm" variant="outline" disabled={!enough || !dims.length} onClick={() => downloadFile("philosophy-matrix.md", matrixMarkdown(fw, dims, lang), "text/markdown;charset=utf-8")}>
           <Download size={13} /> Markdown
         </Button>
       }
     >
-      <div className="mb-5 space-y-4">
+      <button type="button" className="matrix-filter-toggle lab-action mb-4" aria-expanded={optionsOpen} aria-controls="comparison-options" onClick={() => setOptionsOpen(!optionsOpen)}>
+        <SlidersHorizontal size={15} />
+        {lang === "zh" ? `${fw.length} 个框架 · ${dims.length} 个维度` : `${fw.length} frameworks · ${dims.length} dimensions`}
+      </button>
+      <div id="comparison-options" className="matrix-options mb-5 space-y-4" data-open={optionsOpen}>
         <FrameworkPicker value={fw} onChange={setFw} label={lang === "zh" ? "框架（至少两个）" : "Frameworks (two or more)"} />
         <fieldset>
           <legend className="phil-kicker mb-2">{lang === "zh" ? "维度" : "Dimensions"}</legend>
@@ -86,7 +92,7 @@ export function ComparativeMatrix() {
       ) : !dims.length ? (
         <Notice>{lang === "zh" ? "请至少选择一个维度。" : "Select at least one dimension."}</Notice>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-line">
+        <div className="matrix-table overflow-x-auto rounded-lg border border-line" role="region" aria-label={t("matrix")} tabIndex={0}>
           <table className="w-full min-w-[720px] border-collapse text-left">
             <caption className="sr-only">{t("matrix")}</caption>
             <thead>
@@ -107,8 +113,9 @@ export function ComparativeMatrix() {
               {rows.map((r) => (
                 <tr key={r.dimension} className={cn("align-top", focus === r.dimension && "bg-gold/5")}>
                   <th scope="row" className="border-b border-line px-3 py-3">
-                    <button onClick={() => setFocus(focus === r.dimension ? null : r.dimension)} className="serif text-left text-[14.5px] font-normal text-ink hover:text-accent-ink" aria-expanded={focus === r.dimension}>
+                    <button onClick={() => setFocus(r.dimension)} className="serif flex w-full items-center justify-between gap-1 text-left text-ink hover:text-accent-ink" aria-haspopup="dialog">
                       {tl(r.label)}
+                      <ChevronRight size={13} className="shrink-0 text-gold" />
                     </button>
                   </th>
                   {r.cells.map((c) => (
@@ -126,15 +133,9 @@ export function ComparativeMatrix() {
         </div>
       )}
 
-      {enough && focus && (
-        <section className="mt-6 rounded-lg border border-gold/50 bg-bg p-5" aria-live="polite">
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <h2 className="serif text-[20px] text-ink">{tl(DIMENSION_LABELS[focus])}</h2>
-            <Button size="icon-sm" variant="ghost" onClick={() => setFocus(null)} aria-label={t("close")}>
-              <X size={15} />
-            </Button>
-          </div>
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      {enough && focus && dims.includes(focus) && (
+        <Dialog open wide title={tl(DIMENSION_LABELS[focus])} onOpenChange={(open) => { if (!open) setFocus(null); }}>
+          <div className="phil grid gap-3 sm:grid-cols-2">
             {matrixRows(fw, [focus])[0].cells.map((c) => {
               const view = FRAMEWORKS[c.frameworkId];
               return (
@@ -153,7 +154,7 @@ export function ComparativeMatrix() {
               );
             })}
           </div>
-        </section>
+        </Dialog>
       )}
 
       {enough && conflicts.length > 0 && (
