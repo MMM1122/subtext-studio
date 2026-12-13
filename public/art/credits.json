@@ -1,0 +1,15 @@
+{
+  "credit": "Original illustrations generated with OpenAI ImageGen for Subtext Studio. The portraits are interpretive likenesses.",
+  "creditZh": "这些插图由 OpenAI ImageGen 为 Subtext Studio 生成。人物肖像为艺术化描绘。",
+  "illustrations": [
+    "camus.webp",
+    "maugham.webp",
+    "nietzsche.webp",
+    "pavilion.webp",
+    "rand.webp",
+    "schopenhauer.webp",
+    "thoreau.webp",
+    "writing-desk.webp",
+    "zheng-tan.webp"
+  ]
+}

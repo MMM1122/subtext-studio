@@ -79,9 +79,10 @@ describe("curated content integrity", () => {
       "https://aynrand.org/novels/the-fountainhead/",
       "https://www.gutenberg.org/ebooks/205",
       "https://www.gutenberg.org/ebooks/222",
+      "https://literator.org.za/index.php/literator/article/view/1141",
     ])
       expect(urls).toContain(u);
-    expect(new Set(SOURCES.map((s) => s.type))).toEqual(new Set(["primary", "academic", "author-affiliated", "generated"]));
+    expect(new Set(SOURCES.map((s) => s.type))).toEqual(new Set(["primary", "academic", "commentary", "author-affiliated", "generated"]));
   });
 
   it("the matrix is complete and qualitative (no numbers as scores)", () => {
@@ -132,6 +133,10 @@ describe("pure logic", () => {
     // Chinese query matches while viewing English
     expect(searchLibrary("简朴", "en").some((h) => h.frameworkId === "thoreau")).toBe(true);
     expect(searchLibrary("", "en")).toEqual([]);
+    expect(searchLibrary("Thus Spoke Zarathustra", "zh", 1)[0].frameworkId).toBe("nietzsche");
+    expect(searchLibrary("will", "en").some((hit) => hit.frameworkId === "schopenhauer" && hit.anchor === "concepts")).toBe(true);
+    expect(searchLibrary("eternal recurrence", "en", 60, "novel")).toEqual([]);
+    expect(searchLibrary("eternal recurrence", "en").some((hit) => hit.anchor === "concepts")).toBe(true);
   });
 
   it("assembles a debate with opposing counterarguments (single framework draws from the library)", () => {

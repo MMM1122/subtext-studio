@@ -32,7 +32,7 @@ export function VoiceBadge({ voice }: { voice: Voice }) {
   return (
     <span
       title={tl(VOICE_HINTS[voice])}
-      className={cn("inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 text-[10.5px] leading-none", VOICE_STYLE[voice])}
+      className={cn("inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 text-xs leading-tight", VOICE_STYLE[voice])}
     >
       {tl(VOICE_LABELS[voice])}
     </span>
@@ -47,25 +47,26 @@ const BASIS_STYLE: Record<Basis, string> = {
 
 export function BasisBadge({ basis }: { basis: Basis }) {
   const { tl } = useT();
-  return <span className={cn("inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 text-[10.5px] leading-none", BASIS_STYLE[basis])}>{tl(BASIS_LABELS[basis])}</span>;
+  return <span className={cn("inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 text-xs leading-tight", BASIS_STYLE[basis])}>{tl(BASIS_LABELS[basis])}</span>;
 }
 
 export function EdgeBasisBadge({ basis }: { basis: EdgeBasis }) {
   const { tl } = useT();
   const style = basis === "documented" ? "border-accent/50 text-accent-ink" : basis === "interpretive" ? "border-dashed border-gold/70 text-gold" : "border-dotted border-sage text-muted";
-  return <span className={cn("inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 text-[10.5px] leading-none", style)}>{tl(EDGE_BASIS_LABELS[basis])}</span>;
+  return <span className={cn("inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 text-xs leading-tight", style)}>{tl(EDGE_BASIS_LABELS[basis])}</span>;
 }
 
 const SOURCE_STYLE: Record<SourceType, string> = {
   primary: "border-accent/60 text-accent-ink",
   academic: "border-sage text-muted",
+  commentary: "border-dashed border-sage text-muted",
   "author-affiliated": "border-gold/70 text-gold",
   generated: "border-dashed border-line text-muted italic",
 };
 
 export function SourceTypeBadge({ type }: { type: SourceType }) {
   const { tl } = useT();
-  return <span className={cn("inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 text-[10.5px] leading-none", SOURCE_STYLE[type])}>{tl(SOURCE_TYPE_LABELS[type])}</span>;
+  return <span className={cn("inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 text-xs leading-tight", SOURCE_STYLE[type])}>{tl(SOURCE_TYPE_LABELS[type])}</span>;
 }
 
 export function FrameworkDot({ id, className }: { id: FrameworkId; className?: string }) {
@@ -117,12 +118,12 @@ export function FrameworkPicker({
 
 export function PhilPage({ kicker, title, intro, actions, children, wide }: { kicker?: string; title: string; intro?: ReactNode; actions?: ReactNode; children: ReactNode; wide?: boolean }) {
   return (
-    <div className={cn("mx-auto w-full px-5 py-8 md:px-8", wide ? "max-w-[1400px]" : "max-w-5xl")}>
-      <header className="phil-rule mb-6 flex flex-wrap items-end justify-between gap-4 border-b pb-5">
+    <div className={cn("lab-page", !wide && "lab-page-narrow")}>
+      <header className="lab-page-title">
         <div className="max-w-3xl">
           {kicker && <div className="phil-kicker mb-1.5">{kicker}</div>}
-          <h1 className="serif text-[28px] leading-tight text-ink md:text-[32px]">{title}</h1>
-          {intro && <div className="mt-2 text-[14.5px] leading-relaxed text-muted">{intro}</div>}
+          <h1 className="serif">{title}</h1>
+          {intro && <div className="mt-2 text-[0.98rem] leading-relaxed text-muted">{intro}</div>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </header>

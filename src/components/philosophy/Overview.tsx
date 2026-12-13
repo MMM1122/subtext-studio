@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, Lock } from "lucide-react";
+import { Lock, Search } from "lucide-react";
 import { FRAMEWORK_LIST } from "@/features/philosophy/content/frameworks";
 import { VOICE_HINTS, VOICE_LABELS } from "@/features/philosophy/i18n";
 import type { Voice } from "@/features/philosophy/types";
 import { useLabCounts } from "@/lib/philosophy/hooks";
 import { useT } from "@/stores/philosophy";
 import { PHIL_SECTIONS } from "./PhilosophyShell";
-import { FrameworkDot, VoiceBadge } from "./common";
+import { FrameworkShelf } from "./Library";
+import { VoiceBadge } from "./common";
 import { l } from "@/features/philosophy/content/l";
 
 const DESCRIPTIONS: Record<string, ReturnType<typeof l>> = {
@@ -34,55 +35,61 @@ export function PhilosophyOverview() {
     "my-philosophy": counts?.beliefs,
   };
   return (
-    <div className="mx-auto w-full max-w-5xl px-5 py-10 md:px-8">
-      <header className="phil-rule border-b pb-8">
-        <div className="phil-kicker mb-3">{t("labName")}</div>
-        <h1 className="serif text-[38px] leading-[1.1] text-ink md:text-[48px]">{t("labTitle")}</h1>
-        <p className="serif mt-2 text-[19px] italic text-muted">{t("labSubtitle")}</p>
-        <p className="phil-prose mt-5 max-w-3xl text-muted">
-          {lang === "zh"
-            ? "这不是一个读书摘要网站，而是一间思想实验室：审视已有的哲学，质疑自己的假设，重建自己的思考，并逐步形成个人的人生哲学。它融合了哲学、文学、认知科学与决策。"
-            : "Not a book-summary site, but a laboratory for thinking: examine existing philosophies, challenge your own assumptions, reconstruct how you think, and develop a personal philosophy of life — at the meeting point of philosophy, literature, cognitive science and decision-making."}
-        </p>
+    <div className="lab-overview">
+      <header className="lab-hero">
+        <div className="studio-kicker">{t("labName")}</div>
+        <h1 className="serif">{t("labTitle")}</h1>
+        <p className="serif">{t("labSubtitle")}</p>
         <p className="mt-3 font-mono text-[12px] tracking-wide text-gold">
           {lang === "zh" ? "阅读 → 理解 → 比较 → 批判 → 定义 → 建模 → 实验 → 重建" : "Reading → Understanding → Comparison → Criticism → Definition → Modeling → Experimentation → Reconstruction"}
         </p>
-        <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5">
-          {FRAMEWORK_LIST.map((f) => (
-            <Link key={f.id} href={`/philosophy/library/${f.id}`} className="inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink">
-              <FrameworkDot id={f.id} />
-              {tl(f.thinker)}
-            </Link>
-          ))}
-        </div>
       </header>
 
-      <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-        {PHIL_SECTIONS.filter((s) => s.slug).map((s) => {
-          const Icon = s.icon;
-          const n = countFor[s.slug];
-          return (
-            <li key={s.slug}>
-              <Link
-                href={`/philosophy/${s.slug}`}
-                className="group flex h-full gap-3 rounded-lg border border-line bg-bg p-4 transition-colors hover:border-gold/70"
-              >
-                <Icon size={18} className="mt-0.5 shrink-0 text-gold" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="serif text-[17px] text-ink">{t(s.key)}</h2>
-                    <ArrowRight size={14} className="text-muted opacity-0 transition-opacity group-hover:opacity-100" />
+      <section aria-labelledby="collection-name">
+        <div className="lab-section-title">
+          <div>
+            <h2 id="collection-name" className="serif">
+              {t("library")}
+            </h2>
+            <p>
+              {lang === "zh"
+                ? "从一个问题出发，探索六位思想家的著作与论证。"
+                : "Start with a question and explore the arguments behind it."}
+            </p>
+          </div>
+          <Link href="/philosophy/library" className="lab-action">
+            <Search size={16} />
+            {lang === "zh" ? "搜索文库" : "Search library"}
+          </Link>
+        </div>
+        <FrameworkShelf items={FRAMEWORK_LIST} />
+      </section>
+
+      <section aria-labelledby="workspace-title">
+        <div className="lab-section-title">
+          <h2 id="workspace-title" className="serif">
+            {lang === "zh" ? "实验室工具" : "Lab tools"}
+          </h2>
+        </div>
+        <ul className="lab-tools">
+          {PHIL_SECTIONS.slice(2).map((s) => {
+            const Icon = s.icon;
+            const n = countFor[s.slug];
+            return (
+              <li key={s.slug}>
+                <Link href={`/philosophy/${s.slug}`}>
+                  <Icon size={21} strokeWidth={1.5} />
+                  <div>
+                    <h3 className="serif">{t(s.key)}</h3>
+                    <p>{DESCRIPTIONS[s.slug] ? tl(DESCRIPTIONS[s.slug]) : ""}</p>
+                    {!!n && <small>{lang === "zh" ? `${n} 条个人记录` : `${n} personal ${n === 1 ? "entry" : "entries"}`}</small>}
                   </div>
-                  <p className="mt-1 text-[13px] leading-relaxed text-muted">{DESCRIPTIONS[s.slug] ? tl(DESCRIPTIONS[s.slug]) : ""}</p>
-                  {n !== undefined && n > 0 && (
-                    <p className="mt-2 text-[11.5px] text-accent-ink">{lang === "zh" ? `${n} 条个人记录` : `${n} personal ${n === 1 ? "entry" : "entries"}`}</p>
-                  )}
-                </div>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         <section className="rounded-lg border border-line bg-surface/60 p-4">

@@ -89,7 +89,7 @@ export interface Framework {
 
 /* ---------------- Sources ---------------- */
 
-export type SourceType = "primary" | "academic" | "author-affiliated" | "generated";
+export type SourceType = "primary" | "academic" | "commentary" | "author-affiliated" | "generated";
 
 export interface Source {
   id: string;

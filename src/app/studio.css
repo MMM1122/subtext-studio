@@ -1,0 +1,484 @@
+/* The manuscript shelf and the lab share a masthead, paper and display type.
+   Editor typography remains controlled by the reader's own settings. */
+.studio-header,
+.manuscript-library,
+.phil {
+  --font-serif-stack: "Cormorant Garamond", "Songti SC", "STSong", Georgia, serif;
+  --display: var(--font-serif-stack);
+  --paper: #fffefa;
+  --gold: #816733;
+  --bg: #f8f7f2;
+  --surface: #f0efe7;
+  --surface-2: #e6e9de;
+  --ink: #20382e;
+  --muted: #60695f;
+  --line: #dadbcf;
+  --accent: #284737;
+  --accent-ink: #2a4a38;
+  color: var(--ink);
+  background-color: var(--bg);
+  font-family: "DM Sans Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.dark :is(.studio-header, .manuscript-library, .phil) {
+  --paper: #212a24;
+  --bg: #181c1a;
+  --surface: #27312b;
+  --surface-2: #344538;
+  --ink: #f4efe5;
+  --muted: #b3bfb2;
+  --line: #414d44;
+  --accent: #adbd9f;
+  --accent-ink: #c9d8be;
+  --gold: #cdb37c;
+}
+:is(.studio-header, .manuscript-library, .phil) button:enabled {
+  cursor: pointer;
+}
+.studio-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.studio-header-inner,
+.studio-home {
+  width: min(100% - 80px, 1230px);
+  margin: auto;
+}
+.studio-header-inner,
+.studio-wordmark,
+.studio-tab,
+.studio-kicker,
+.studio-filters,
+.resume-book {
+  display: flex;
+  align-items: center;
+}
+.studio-header-inner {
+  justify-content: space-between;
+  min-height: 72px;
+  gap: 16px;
+}
+.studio-wordmark {
+  gap: 10px;
+  font: 600 1.9rem/1 var(--display);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.studio-wordmark svg {
+  color: var(--gold);
+}
+.studio-tab {
+  gap: 7px;
+  padding: 9px 14px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border-radius: 5px;
+  color: var(--muted);
+}
+.studio-tab:hover,
+.studio-tab.is-current {
+  background: var(--surface);
+  color: var(--ink);
+}
+.studio-header nav > button {
+  margin-left: 12px;
+}
+.studio-home {
+  padding: 30px 0 64px;
+}
+.studio-library-hero {
+  background: #f4efe5;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #dcd2b9;
+  border-radius: 8px;
+  padding: 35px 40px;
+  color: #243d32;
+}
+.studio-library-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 2.5% 0 0;
+  z-index: -1;
+  filter: brightness(1.18) contrast(1.06) saturate(0.84);
+  background: url("/art/writing-desk.webp") right center / auto 90% no-repeat;
+  mix-blend-mode: multiply;
+}
+.studio-kicker {
+  font-size: 0.73rem;
+  line-height: 1.4;
+  font-weight: 650;
+  text-transform: uppercase;
+  color: var(--gold);
+  gap: 8px;
+  letter-spacing: 0.145em;
+}
+.studio-library-hero h1 {
+  font: 600 clamp(2.95rem, 4.8vw, 4.4rem)/1.08 var(--display);
+  letter-spacing: -0.04em;
+  margin: 5px 0 19px;
+  color: inherit;
+}
+.studio-library-hero button {
+  height: 39px;
+  padding-inline: 16px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.studio-library-hero {
+  --gold: #7e642f;
+  --ink: #243d32;
+  --accent: #243d32;
+  --bg: #fffdf6;
+  --line: #bab99f;
+  --surface: #eeebdf;
+}
+.dark .studio-library-hero {
+  background: #243d32;
+  color: #fcf9ee;
+  border-color: #455649;
+  --gold: #dbc99b;
+  --ink: #fcf9ee;
+  --accent: #f4efe5;
+  --bg: #243d32;
+  --line: #879681;
+  --surface: #374f45;
+}
+.dark .studio-library-hero::before {
+  mix-blend-mode: screen;
+  filter: brightness(1.18) contrast(1.06) invert(1) grayscale(1) sepia(1);
+  opacity: 0.8;
+}
+.studio-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 26%);
+  gap: clamp(26px, 4vw, 58px);
+  margin-top: 32px;
+}
+.studio-filters {
+  gap: 14px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 21px;
+}
+.studio-filters [role="tab"] {
+  font-size: 0.93rem;
+  padding: 9px 16px;
+}
+.studio-filters input {
+  background: var(--paper);
+}
+.studio-projects {
+  display: grid;
+  gap: 17px;
+}
+.manuscript-card {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 2.25vw, 34px);
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  padding: 24px;
+  background: var(--paper);
+}
+.manuscript-card:hover {
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--line));
+}
+.book-cover {
+  aspect-ratio: 2/3;
+  flex: none;
+  width: clamp(120px, 12vw, 162px);
+  border-radius: 2px 5px 5px 2px;
+  overflow: hidden;
+  box-shadow:
+    0 5px 13px #28221127,
+    2px 2px #b5ac92;
+  background: #284535;
+  color: #eee2c2;
+}
+.cover-title {
+  display: grid;
+  place-items: center;
+  height: 90%;
+  margin: 5%;
+  padding: 8px;
+  overflow-wrap: anywhere;
+  border: 1px solid #b49a65;
+  font: 500 1.33rem/1.18 var(--display);
+}
+.manuscript-card h2 {
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 1.25;
+  margin-bottom: 6px;
+}
+.manuscript-card .text-xs {
+  font-size: 0.82rem;
+}
+.book-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  font-size: 0.96rem;
+  line-height: 1.65;
+  margin-top: 14px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.resume-book {
+  gap: 7px;
+  margin-top: 16px;
+  width: fit-content;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+.resume-book:hover,
+.lab-invitation:hover .lab-invitation-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.studio-activity {
+  border-left: 1px solid var(--line);
+  padding-left: clamp(20px, 2.5vw, 38px);
+  min-width: 0;
+}
+.studio-activity > div + div {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.studio-activity p.serif {
+  font-size: 2.7rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.studio-activity .text-xs {
+  font-size: 0.795rem;
+}
+.studio-activity li a {
+  padding: 3px 0;
+}
+.studio-activity li a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: none;
+}
+.studio-activity .studio-privacy {
+  padding: 14px;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+.studio-privacy > span {
+  margin-bottom: 4px;
+}
+.lab-invitation {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  display: block;
+  color: #f9f5e8;
+  padding: 24px 30px;
+  background: #243d32;
+  border-radius: 7px;
+  margin-top: 22px;
+}
+.lab-invitation::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/art/pavilion.webp") right center / auto 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent 29%, black 80%);
+}
+.lab-invitation .studio-kicker {
+  color: #d5bf8a;
+  font-size: 0.7rem;
+}
+.lab-invitation .serif {
+  display: block;
+  font-size: clamp(1.85rem, 2.6vw, 2.5rem);
+  line-height: 1.1;
+  margin: 7px 0 12px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.lab-invitation-link {
+  font-size: 0.84rem;
+  font-weight: 550;
+  border-bottom: 1px solid #c8b78c;
+  padding-bottom: 2px;
+}
+@media (max-width: 1023px) {
+  .studio-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-activity {
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 24px 0 0;
+    display: grid;
+    grid-template-columns: 1fr 1.7fr;
+    gap: 22px;
+  }
+  .studio-activity > div:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1/3;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .studio-activity > div.studio-privacy {
+    margin: 0;
+    align-self: start;
+  }
+  .studio-library-hero::before {
+    background-size: 55% auto;
+  }
+}
+@media (max-width: 760px) {
+  .studio-header-inner,
+  .studio-home {
+    width: calc(100% - 34px);
+  }
+  .studio-header-inner {
+    min-height: 59px;
+    gap: 5px;
+  }
+  .studio-tab {
+    padding: 8px;
+    gap: 5px;
+    font-size: 0.81rem;
+  }
+  .studio-header nav > button {
+    margin: 0;
+  }
+  .studio-wordmark {
+    font-size: 1.5rem;
+    gap: 6px;
+  }
+  .studio-wordmark svg {
+    width: 21px;
+  }
+  .studio-library-hero {
+    padding: 25px 23px;
+  }
+  .studio-library-hero::before {
+    opacity: 0.45;
+    background-size: auto 70%;
+    background-position: right -65px center;
+    mask-image: linear-gradient(90deg, transparent 42%, black);
+  }
+  .studio-library-hero h1 {
+    font-size: 2.7rem;
+  }
+  .studio-home {
+    padding-top: 18px;
+  }
+  .studio-columns {
+    margin-top: 19px;
+  }
+  .manuscript-card {
+    padding: 17px;
+    gap: 17px;
+  }
+  .book-cover {
+    width: 101px;
+  }
+  .book-summary {
+    -webkit-line-clamp: 2;
+    font-size: 0.86rem;
+  }
+  .lab-invitation::before {
+    opacity: 0.65;
+    background-position: right -42px center;
+  }
+}
+@media (max-width: 550px) {
+  .studio-wordmark {
+    font-size: 1.38rem;
+  }
+  .studio-wordmark svg,
+  .studio-tab[href="/philosophy"] svg {
+    display: none;
+  }
+  .studio-header-inner nav {
+    gap: 0;
+  }
+  .studio-tab {
+    padding: 9px 7px;
+  }
+  .studio-filters > div:last-child {
+    flex: 1;
+    min-width: 128px;
+  }
+  .studio-filters [role="tab"] {
+    padding-inline: 8px;
+    font-size: 0.85rem;
+  }
+  .studio-activity {
+    display: block;
+  }
+  .studio-activity > div:nth-child(2),
+  .studio-activity > div.studio-privacy {
+    margin-top: 22px;
+  }
+  .studio-library-hero {
+    padding: 22px 16px;
+  }
+  .studio-library-hero h1 {
+    font-size: 2.32rem;
+  }
+  .studio-library-hero button {
+    font-size: 0.79rem;
+    padding-inline: 10px;
+    gap: 5px;
+  }
+  .manuscript-card {
+    padding: 14px;
+    align-items: flex-start;
+    gap: 13px;
+  }
+  .book-cover {
+    width: 28%;
+  }
+  .manuscript-card h2 {
+    font-size: 1.5rem;
+    margin-bottom: 2px;
+  }
+  .manuscript-card .text-xs {
+    font-size: 0.74rem;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .manuscript-card .book-summary {
+    margin-top: 8px;
+  }
+  .resume-book {
+    margin-top: 9px;
+    font-size: 0.8rem;
+  }
+  .lab-invitation {
+    padding: 20px;
+  }
+  .lab-invitation .serif {
+    max-width: 205px;
+    font-size: 1.77rem;
+  }
+}
+@media (max-width: 360px) {
+  .studio-wordmark {
+    font-size: 1.2rem;
+  }
+  .studio-header-inner {
+    width: calc(100% - 18px);
+  }
+  .studio-tab {
+    font-size: 0.75rem;
+  }
+}

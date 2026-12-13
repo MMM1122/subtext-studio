@@ -30,8 +30,8 @@ export function DecisionSandbox() {
       title={t("sandbox")}
       intro={
         zh
-          ? "写下一个真实的决定，然后透过六个框架分别解读它。沙盘会呈现哲学上的冲突与不同视角，但不会替你选出“正确答案”——最后的综合由你自己书写。"
-          : "Set out a real decision, then read it through each of the six frameworks. The sandbox surfaces philosophical conflicts and alternative perspectives but never picks a winner — the final synthesis is yours to write."
+          ? "写下你面临的选择，从六种视角权衡得失，再写下自己的判断。"
+          : "Describe a decision and weigh its trade-offs from six perspectives. Write your own conclusion."
       }
       actions={
         <>

@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useMemo, useState } from "react";
-import { ArrowLeft, ExternalLink, Search } from "lucide-react";
+import { ArrowLeft, Columns3, ExternalLink, Grid2X2, List, Search, X } from "lucide-react";
 import { FRAMEWORK_LIST, FRAMEWORKS } from "@/features/philosophy/content/frameworks";
 import { SOURCE_BY_ID } from "@/features/philosophy/content/sources";
 import { l } from "@/features/philosophy/content/l";
@@ -11,9 +12,9 @@ import { GENRE_LABELS, VIEW_LABELS, type UIKey } from "@/features/philosophy/i18
 import { searchLibrary } from "@/features/philosophy/logic";
 import { VIEW_KEYS, type FrameworkId, type Genre } from "@/features/philosophy/types";
 import { useT } from "@/stores/philosophy";
-import { Input } from "@/components/ui/field";
+import { Input, Select } from "@/components/ui/field";
 import { EmptyState } from "@/components/ui/misc";
-import { cn } from "@/lib/utils/text";
+import { type Framework } from "@/features/philosophy/types";
 import { FrameworkDot, GeneratedNote, NoteBox, PhilPage, SourceTypeBadge, VoiceBadge } from "./common";
 
 function highlight(text: string, q: string) {
@@ -30,82 +31,134 @@ function highlight(text: string, q: string) {
   );
 }
 
+export function FrameworkShelf({
+  items,
+  detailed = false,
+  listView = false,
+}: {
+  items: Framework[];
+  detailed?: boolean;
+  listView?: boolean;
+}) {
+  const { tl, lang } = useT();
+  return (
+    <ul className={`framework-shelf${listView ? " shelf-list" : ""}`}>
+      {items.map((f, index) => (
+        <li key={f.id}>
+          <Link href={`/philosophy/library/${f.id}`} className="framework-cover">
+            <Image src={`/art/${f.id}.webp`} alt="" width={900} height={444} unoptimized loading={index < 3 ? "eager" : "lazy"} />
+            <div className="framework-copy">
+              <div className="framework-meta">
+                <span>{tl(GENRE_LABELS[f.genre])}</span>
+                <span>{f.years.split(" · ")[0]}</span>
+              </div>
+              <h2 className="serif">{tl(f.thinker)}</h2>
+              <p className="framework-works serif">{tl(f.works)}</p>
+              <p className="framework-intro">{tl(detailed ? f.summary : f.problems[0])}</p>
+              {detailed && (
+                <div className="concept-list" aria-label={lang === "zh" ? "核心概念" : "Core concepts"}>
+                  {f.concepts.slice(0, 3).map((c) => (
+                    <span key={c.term.en}>{tl(c.term)}</span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function LibraryIndex() {
   const { t, tl, lang } = useT();
   const [q, setQ] = useState("");
   const [genre, setGenre] = useState<Genre | "all">("all");
-  const hits = useMemo(() => searchLibrary(q, lang), [q, lang]);
+  const [listView, setListView] = useState(false);
+  const zh = lang === "zh";
   const genres = [...new Set(FRAMEWORK_LIST.map((f) => f.genre))];
   const list = FRAMEWORK_LIST.filter((f) => genre === "all" || f.genre === genre);
+  const hits = useMemo(() => searchLibrary(q, lang, 60, genre), [q, lang, genre]);
 
   return (
     <PhilPage
+      wide
       kicker={t("labName")}
       title={t("library")}
       intro={
-        lang === "zh"
-          ? "六种思想框架，每一种都从历史背景、核心问题、概念、假设、论证结构、对重大问题的看法、张力、批评、误解、应用与开放问题来审视。标签区分作者论证、文学人物、小说人物与诠释。"
-          : "Six frameworks, each examined through context, problems, concepts, assumptions, argument structure, views on the great questions, tensions, criticisms, misunderstandings, applications and open questions. Labels separate argued positions from personas, characters and interpretations."
+        zh ? "搜索中英文原著、概念、论证与批评。" : "Search the readings, concepts, arguments, and criticisms in English or Chinese."
+      }
+      actions={
+        <Link className="lab-action" href="/philosophy/matrix">
+          <Columns3 size={16} />
+          {zh ? "对比框架" : "Compare frameworks"}
+        </Link>
       }
     >
-      <div className="mb-6 flex flex-wrap items-center gap-3">
-        <div className="relative min-w-[240px] flex-1">
-          <Search size={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("searchLibrary")} aria-label={t("search")} className="pl-8" />
-        </div>
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Genre">
-          {(["all", ...genres] as const).map((g) => (
+      <div className="library-controls">
+        <div className="relative min-w-0 flex-1">
+          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t("searchLibrary")}
+            aria-label={t("search")}
+            className="h-10 pl-9 pr-10"
+          />
+          {q && (
             <button
-              key={g}
-              onClick={() => setGenre(g)}
-              aria-pressed={genre === g}
-              className={cn("h-8 rounded-md border px-2.5 text-xs", genre === g ? "border-accent bg-accent/10 text-ink" : "border-line text-muted hover:text-ink")}
+              className="absolute right-0 top-0 grid h-10 w-10 place-items-center"
+              aria-label={zh ? "清除搜索" : "Clear search"}
+              onClick={() => setQ("")}
             >
-              {g === "all" ? t("all") : tl(GENRE_LABELS[g])}
+              <X size={16} />
             </button>
-          ))}
+          )}
         </div>
+        <Select
+          className="h-10 w-auto"
+          aria-label={zh ? "体裁" : "Genre"}
+          value={genre}
+          onChange={(e) => setGenre(e.target.value as Genre | "all")}
+        >
+          <option value="all">{zh ? "所有体裁" : "All genres"}</option>
+          {genres.map((g) => (
+            <option key={g} value={g}>
+              {tl(GENRE_LABELS[g])}
+            </option>
+          ))}
+        </Select>
+        {!q.trim() && (
+          <div className="shelf-view">
+            <button aria-label={zh ? "网格视图" : "Grid view"} aria-pressed={!listView} onClick={() => setListView(false)}>
+              <Grid2X2 size={16} />
+            </button>
+            <button aria-label={zh ? "列表视图" : "List view"} aria-pressed={listView} onClick={() => setListView(true)}>
+              <List size={18} />
+            </button>
+          </div>
+        )}
       </div>
-
       {q.trim() ? (
         hits.length ? (
-          <ul className="space-y-2" aria-live="polite">
+          <ul className="lab-search-results" aria-live="polite">
             {hits.map((h, i) => (
               <li key={i}>
-                <Link href={`/philosophy/library/${h.frameworkId}`} className="block rounded-md border border-line px-3 py-2.5 hover:border-gold/70">
-                  <div className="mb-1 flex items-center gap-2 text-[11.5px] text-muted">
+                <Link href={`/philosophy/library/${h.frameworkId}${h.anchor ? "#" + h.anchor : ""}`}>
+                  <div className="mb-1 flex items-center gap-2 text-sm text-muted">
                     <FrameworkDot id={h.frameworkId} />
                     {tl(FRAMEWORKS[h.frameworkId].thinker)} · {h.section}
                   </div>
-                  <p className="text-[14px] leading-relaxed text-ink">{highlight(h.text, q)}</p>
+                  <p className="leading-relaxed text-ink">{highlight(h.text, q)}</p>
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
-          <EmptyState title={t("noResults")}>{lang === "zh" ? "试试其他关键词，或切换语言。" : "Try another term — search covers both English and Chinese text."}</EmptyState>
+          <EmptyState title={t("noResults")}>{zh ? "试试其他关键词或体裁。" : "Try another keyword or genre."}</EmptyState>
         )
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
-          {list.map((f) => (
-            <li key={f.id}>
-              <Link href={`/philosophy/library/${f.id}`} className="group flex h-full flex-col rounded-lg border border-line bg-bg p-5 transition-colors hover:border-gold/70">
-                <div className="mb-3 h-0.5 w-10" style={{ background: f.color }} />
-                <div className="phil-kicker">{tl(GENRE_LABELS[f.genre])}</div>
-                <h2 className="serif mt-1 text-[21px] leading-snug text-ink">{tl(f.thinker)}</h2>
-                <p className="serif text-[14.5px] italic text-muted">{tl(f.works)}</p>
-                <p className="mt-3 flex-1 text-[13.5px] leading-relaxed text-muted">{tl(f.summary)}</p>
-                <div className="mt-4 flex flex-wrap gap-1.5 text-[11.5px] text-muted">
-                  {f.concepts.slice(0, 4).map((c, i) => (
-                    <span key={i} className="rounded border border-line px-1.5 py-0.5">
-                      {tl(c.term)}
-                    </span>
-                  ))}
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <FrameworkShelf items={list} detailed listView={listView} />
       )}
       <GeneratedNote className="mt-8" />
     </PhilPage>
@@ -172,22 +225,34 @@ export function FrameworkDetail({ id }: { id: FrameworkId }) {
   const f = FRAMEWORKS[id];
   const extra = LIBRARY_V2[id];
   return (
-    <div className="mx-auto flex w-full max-w-6xl gap-10 px-5 py-8 md:px-8">
+    <div className="lab-reader mx-auto flex w-full max-w-7xl gap-10 px-5 py-8 md:px-8">
       <article className="min-w-0 flex-1 space-y-8">
         <header>
           <Link href="/philosophy/library" className="mb-4 inline-flex items-center gap-1 text-xs text-muted hover:text-ink">
             <ArrowLeft size={13} /> {t("library")}
           </Link>
-          <div className="mb-3 h-0.5 w-12" style={{ background: f.color }} />
-          <div className="phil-kicker">
-            {tl(GENRE_LABELS[f.genre])} · {f.years}
+          <div className="reader-header">
+            <Image unoptimized width={900} height={444} alt="" src={`/art/${id}.webp`} />
+            <div>
+              <div className="phil-kicker">
+                {tl(GENRE_LABELS[f.genre])} · {f.years}
+              </div>
+              <h1 className="serif mt-1 text-[32px] leading-tight text-ink md:text-[38px]">{tl(f.thinker)}</h1>
+              <p className="serif text-[18px] italic text-muted">{tl(f.works)}</p>
+            </div>
           </div>
-          <h1 className="serif mt-1 text-[32px] leading-tight text-ink md:text-[38px]">{tl(f.thinker)}</h1>
-          <p className="serif text-[18px] italic text-muted">{tl(f.works)}</p>
           <p className="serif mt-4 border-l-2 border-gold pl-3 text-[17px] italic text-ink">
             <span className="phil-kicker mb-0.5 block not-italic">{tl(l("Central question", "核心问题"))}</span>
             {tl(extra.centralQuestion)}
           </p>
+          <details className="section-jump lg:hidden">
+            <summary>{t("overview")}</summary>
+            {SECTIONS.map((s) => (
+              <a href={`#${s.id}`} key={s.id}>
+                {t(s.key)}
+              </a>
+            ))}
+          </details>
           <p className="phil-prose mt-4 text-ink">{tl(f.summary)}</p>
           <div className="mt-4 rounded-md border border-gold/40 bg-gold/5 px-4 py-3">
             <div className="phil-kicker mb-1">{t("howToRead")}</div>
@@ -350,7 +415,12 @@ export function FrameworkDetail({ id }: { id: FrameworkId }) {
                       {s.publisher ? `. ${s.publisher}` : ""}.
                     </span>
                     {s.url && (
-                      <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 text-accent-ink underline underline-offset-2">
+                      <a
+                        href={s.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-0.5 text-accent-ink underline underline-offset-2"
+                      >
                         {new URL(s.url).hostname.replace("www.", "")} <ExternalLink size={11} />
                       </a>
                     )}
@@ -372,7 +442,11 @@ export function FrameworkDetail({ id }: { id: FrameworkId }) {
           ))}
           <div className="phil-rule mt-4 border-t pt-3">
             {FRAMEWORK_LIST.filter((x) => x.id !== id).map((x) => (
-              <Link key={x.id} href={`/philosophy/library/${x.id}`} className="flex items-center gap-2 rounded px-2 py-1 text-muted hover:text-ink">
+              <Link
+                key={x.id}
+                href={`/philosophy/library/${x.id}`}
+                className="flex items-center gap-2 rounded px-2 py-1 text-muted hover:text-ink"
+              >
                 <FrameworkDot id={x.id} /> {tl(x.thinker)}
               </Link>
             ))}

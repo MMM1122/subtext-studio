@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -10,6 +11,11 @@ import {
   Copy,
   Download,
   FileText,
+  Clock3,
+  LibraryBig,
+  PenLine,
+  Search,
+  ShieldCheck,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -71,17 +77,21 @@ export function LibraryView() {
 
   if (!data) return <Loading />;
   const list = data.projects.filter(
-    (p) => (tab === "archived" ? p.archived : !p.archived) && (!query || (p.title + p.author + p.genre).toLowerCase().includes(query.toLowerCase())),
+    (p) =>
+      (tab === "archived" ? p.archived : !p.archived) &&
+      (!query || (p.title + p.author + p.genre).toLowerCase().includes(query.toLowerCase())),
   );
   const archivedCount = data.projects.filter((p) => p.archived).length;
 
   return (
-    <div className="min-h-screen">
+    <div className="manuscript-library min-h-screen">
       <GlobalHeader />
-      <main className="mx-auto max-w-6xl px-5 pb-20 pt-10">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <main className="studio-home">
+        <div className="studio-library-hero">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Library</p>
+            <p className="studio-kicker">
+              <LibraryBig size={15} /> Writing library
+            </p>
             <h1 className="serif mt-1 text-3xl text-ink">Your manuscripts</h1>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -112,9 +122,9 @@ export function LibraryView() {
           </div>
         </div>
 
-        <div className="grid gap-10 lg:grid-cols-[1fr_280px]">
-          <section>
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="studio-columns">
+          <section className="min-w-0">
+            <div className="studio-filters">
               <Tabs
                 value={tab}
                 onChange={setTab}
@@ -123,42 +133,55 @@ export function LibraryView() {
                   { value: "archived", label: `Archived${archivedCount ? ` (${archivedCount})` : ""}` },
                 ]}
               />
-              <Input
-                className="h-8 max-w-[220px]"
-                placeholder="Filter projects…"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                aria-label="Filter projects"
-              />
+              <div className="relative">
+                <Search aria-hidden size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+                <Input
+                  className="h-9 pl-9"
+                  placeholder="Filter projects…"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  aria-label="Filter projects"
+                />
+              </div>
             </div>
 
             {list.length === 0 ? (
               <EmptyState
                 icon={<BookOpen size={28} />}
-                title={tab === "archived" ? "No archived projects" : "The shelves are empty"}
+                title={query ? "No matching projects" : tab === "archived" ? "No archived projects" : "The shelves are empty"}
                 action={
-                  tab === "active" && (
-                    <div className="flex gap-2">
-                      <Button variant="primary" onClick={() => setCreating(true)}>
-                        <Plus size={15} /> New project
-                      </Button>
-                      <Button
-                        variant="outline"
-                        onClick={async () => {
-                          await addDemoProject();
-                          toast("Demo project added.");
-                        }}
-                      >
-                        <Sparkles size={15} /> Add demo project
-                      </Button>
-                    </div>
+                  query ? (
+                    <Button variant="outline" onClick={() => setQuery("")}>
+                      Clear filter
+                    </Button>
+                  ) : (
+                    tab === "active" && (
+                      <div className="flex flex-wrap justify-center gap-2">
+                        <Button variant="primary" onClick={() => setCreating(true)}>
+                          <Plus size={15} /> New project
+                        </Button>
+                        <Button
+                          variant="outline"
+                          onClick={async () => {
+                            await addDemoProject();
+                            toast("Demo project added.");
+                          }}
+                        >
+                          <Sparkles size={15} /> Add demo project
+                        </Button>
+                      </div>
+                    )
                   )
                 }
               >
-                {tab === "active" ? "Start a new novel, import a backup, or open the demonstration project." : null}
+                {query
+                  ? "Try a different title, author, or genre."
+                  : tab === "active"
+                    ? "Start a new novel, import a backup, or open the demonstration project."
+                    : null}
               </EmptyState>
             ) : (
-              <ul className="grid gap-4 sm:grid-cols-2">
+              <ul className="studio-projects">
                 {list.map((p) => (
                   <li key={p.id}>
                     <ProjectCard
@@ -176,16 +199,29 @@ export function LibraryView() {
                 ))}
               </ul>
             )}
+            <Link className="lab-invitation" href="/philosophy">
+              <span className="studio-kicker">Philosophy Lab</span>
+              <span className="serif">The Architecture of Thought</span>
+              <span className="lab-invitation-link">Explore the lab</span>
+            </Link>
           </section>
 
-          <aside className="space-y-8">
+          <aside className="studio-activity">
             <div>
-              <SectionTitle>Today</SectionTitle>
+              <SectionTitle>
+                <span className="studio-kicker">
+                  <PenLine size={15} /> Today
+                </span>
+              </SectionTitle>
               <p className="serif text-3xl text-ink">{formatCount(data.today)}</p>
-              <p className="text-xs text-muted">words / 字 written today across projects</p>
+              <p className="text-xs text-muted">words written across projects</p>
             </div>
             <div>
-              <SectionTitle>Recent activity</SectionTitle>
+              <SectionTitle>
+                <span className="studio-kicker">
+                  <Clock3 size={15} /> Recent activity
+                </span>
+              </SectionTitle>
               {data.recent.length === 0 ? (
                 <p className="text-sm text-muted">Nothing edited yet.</p>
               ) : (
@@ -206,9 +242,11 @@ export function LibraryView() {
                 </ul>
               )}
             </div>
-            <Notice>
-              Everything you write is stored only in this browser (IndexedDB). Clearing site data or using another browser
-              means it won&apos;t be there. Export a JSON backup regularly from each project&apos;s menu.
+            <Notice className="studio-privacy">
+              <span className="flex items-center gap-2 font-medium text-ink">
+                <ShieldCheck size={15} /> Stored in this browser
+              </span>
+              Export a JSON backup from the project menu before clearing browser data or moving to another device.
             </Notice>
           </aside>
         </div>
@@ -240,8 +278,8 @@ export function LibraryView() {
         confirmLabel="Delete forever"
         description={
           <>
-            “{deleting?.title}” and all of its chapters, characters, timelines, notes and snapshots will be removed from
-            this browser. This cannot be undone. Consider exporting a backup first.
+            “{deleting?.title}” and all of its chapters, characters, timelines, notes and snapshots will be removed from this browser.
+            This cannot be undone. Consider exporting a backup first.
           </>
         }
         onConfirm={async () => {
@@ -258,7 +296,12 @@ export function LibraryView() {
           <Button variant="outline" size="sm" onClick={() => deleting && downloadBackup(deleting.id)}>
             <Download size={13} /> Export backup first
           </Button>
-          <Input value={deleteText} onChange={(e) => setDeleteText(e.target.value)} placeholder="Type DELETE to confirm" aria-label="Type DELETE to confirm" />
+          <Input
+            value={deleteText}
+            onChange={(e) => setDeleteText(e.target.value)}
+            placeholder="Type DELETE to confirm"
+            aria-label="Type DELETE to confirm"
+          />
         </div>
       </ConfirmDialog>
     </div>
@@ -283,23 +326,21 @@ function ProjectCard({
   const goal = p.wordGoal ?? 0;
   const pct = goal ? Math.min(100, Math.round((words / goal) * 100)) : null;
   return (
-    <article className="group flex h-full gap-4 rounded-md border border-line bg-surface/50 p-4 transition-colors hover:border-accent/60">
-      <button
-        onClick={onOpen}
-        className="flex aspect-[2/3] w-20 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-line bg-bg"
-        aria-label={`Open ${p.title}`}
-      >
+    <article className="group manuscript-card">
+      <button onClick={onOpen} className="book-cover" aria-label={`Open ${p.title}`}>
         {p.cover ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={p.cover} alt="" className="h-full w-full object-cover" />
+        ) : p.isDemo && p.title === "筝探" ? (
+          <Image unoptimized width={480} height={720} src="/art/zheng-tan.webp" alt="" className="h-full w-full object-cover" />
         ) : (
-          <span className="serif px-1 text-center text-[11px] leading-tight text-muted">{truncate(p.title, 30)}</span>
+          <span className="cover-title">{truncate(p.title, 36)}</span>
         )}
       </button>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-2">
           <button onClick={onOpen} className="min-w-0 text-left">
-            <h2 className="serif truncate text-lg leading-snug text-ink group-hover:text-accent-ink">{p.title}</h2>
+            <h2 className="serif truncate text-2xl leading-snug text-ink group-hover:text-accent-ink">{p.title}</h2>
             <p className="truncate text-xs text-muted">{[p.author, p.genre].filter(Boolean).join(" · ") || "—"}</p>
           </button>
           <Menu>
@@ -344,7 +385,7 @@ function ProjectCard({
             </MenuContent>
           </Menu>
         </div>
-        {p.synopsis && <p className="serif mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{p.synopsis}</p>}
+        {p.synopsis && <p className="book-summary">{p.synopsis}</p>}
         <div className="mt-auto pt-3">
           {pct !== null && (
             <div className="mb-2 h-[3px] w-full overflow-hidden rounded bg-line" aria-label={`${pct}% of goal`}>
@@ -357,11 +398,8 @@ function ProjectCard({
             </span>
             <span>{relativeTime(p.updatedAt)}</span>
           </div>
-          <Link
-            href={`/projects/${p.id}/write${p.lastDocId ? `?doc=${p.lastDocId}` : ""}`}
-            className="mt-2 inline-block text-xs text-accent-ink underline-offset-2 hover:underline"
-          >
-            Continue writing →
+          <Link href={`/projects/${p.id}/write${p.lastDocId ? `?doc=${p.lastDocId}` : ""}`} className="resume-book">
+            <PenLine size={14} /> Continue writing
           </Link>
         </div>
       </div>

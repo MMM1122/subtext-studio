@@ -3,6 +3,11 @@
 *思想的建筑：解构、冲突与重建 · Deconstruction, Conflict, and Reconstruction.*
 
 An intellectual research environment at `/philosophy`, integrating philosophy, literature, cognitive science, mathematical modelling and decision-making. Every module asks you to examine, compare, challenge and rebuild — no module hands you a verdict. The whole lab is available in **English and 简体中文** (toggle in the header).
+Open **Philosophy Lab** from the manuscript library or visit `/philosophy`. Choose **English** or **简体中文** in the header.
+
+Start with a portrait and its question, or use **Search library** to jump to a passage in either language. On a phone, open the navigation menu to move between tools. In the comparison matrix, tap the framework and dimension counts to change your selection, then tap a row heading to read the selected perspectives together.
+
+In the thought network, search and press Enter to move between matches. To connect ideas, drag between handles or select a node, choose a destination under **Connect to**, and press **Connect**. You can edit the relationship and its basis in the panel.
 
 ## Navigation (12 sections)
 
@@ -45,4 +50,4 @@ IndexedDB database `subtext-philosophy`, schema **v2**. v2 only adds tables (`no
 
 ## Privacy
 
-All personal content stays in this browser only — separate from manuscript projects and never in project backups. No login, server database or paid API. Export from the lab's ⋯ menu as JSON (re-importable, merge or replace) or Markdown. No demo content contains autobiographical information.
+All personal content stays in this browser's IndexedDB database `subtext-philosophy`, separate from manuscripts and project backups. The lab requires no account, server database or paid API. Open **Export** in the lab header to download Markdown notes or a JSON backup. When importing JSON, choose *Merge* to keep other records or *Replace* to clear the current lab first. The demo contains no autobiographical information.

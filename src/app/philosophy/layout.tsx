@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "katex/dist/katex.min.css";
+import "./philosophy.css";
 import { PhilosophyShell } from "@/components/philosophy/PhilosophyShell";
 
 export const metadata: Metadata = {

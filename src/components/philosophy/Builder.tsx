@@ -45,8 +45,8 @@ export function PhilosophyBuilder() {
       title={t("builder")}
       intro={
         zh
-          ? "用信念、价值、原则、假设、反例、矛盾、证据与开放问题构建一套不断演进的个人哲学。为每一项明确标记：接受、拒绝、不确定或修订中。保存版本，比较过去与现在。"
-          : "Construct an evolving personal philosophy from beliefs, values, principles, assumptions, counterexamples, contradictions, evidence and open questions. Mark each one explicitly as accepted, rejected, uncertain or under revision. Save versions and compare past with present."
+          ? "记录你的信念，以及什么可能改变它们。保存一个版本，日后再与新的想法对照。"
+          : "Write down what you believe and what might change your mind. Save a version to compare it with your thinking later."
       }
     >
       <Tabs<Tab>
