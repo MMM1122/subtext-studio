@@ -119,7 +119,7 @@ export const MATRIX_DIMENSIONS = [
   "growth",
   "responsibility",
   "wealth",
-  "death",
+  "death", "peace","autonomy","interest","individualism","solitude","uncertainty","achievement","society",
 ] as const;
 export type MatrixDimension = (typeof MATRIX_DIMENSIONS)[number];
 
@@ -152,11 +152,11 @@ export interface DebateTopic {
 
 /* ---------------- Thought network ---------------- */
 
-export const NODE_KINDS = ["philosopher", "book", "concept", "argument", "question", "belief"] as const;
+export const NODE_KINDS = ["philosopher", "book", "concept", "argument", "question", "belief", "assumption", "counterargument", "experience", "paper", "model"] as const;
 export type NodeKind = (typeof NODE_KINDS)[number];
 
-/** The six analytical edge types, plus "source" (wrote / articulates) for structural links. */
-export const EDGE_KINDS = ["agreement", "contradiction", "complementarity", "influence", "similarity", "criticism", "source"] as const;
+/** The eight analytical edge types, plus "source" (wrote / articulates) for structural links. */
+export const EDGE_KINDS = ["agreement", "contradiction", "complementarity", "influence", "similarity", "criticism", "source", "causal", "evidence"] as const;
 export type EdgeKind = (typeof EDGE_KINDS)[number];
 
 /** documented = attested historically; interpretive = a reading/association; personal = the user's own link. */
@@ -198,7 +198,7 @@ export const TIMELINE_KINDS = [
   "question",
   "emotion",
   "conflict",
-  "new-knowledge",
+  "new-knowledge","reading","experience","interpretation",
   "current-belief",
   "unresolved",
 ] as const;

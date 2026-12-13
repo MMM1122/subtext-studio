@@ -12,7 +12,13 @@ import { VoiceBadge } from "./common";
 import { l } from "@/features/philosophy/content/l";
 
 const DESCRIPTIONS = {
-  matrix: l("Read opposing views on twelve questions.", "比较十二个问题上的不同观点。"),
+  matrix: l("Compare twenty dimensions and record your own position.", "比较二十个维度，记录自己的立场。"),
+  suffering: l(
+    "Explore why one problem can feel like a burden or a discovery.",
+    "探究同一难题为何既可能是负担，也可能带来发现的乐趣。",
+  ),
+  modeling: l("Change assumptions and trace their consequences.", "改变假设，追踪结果。"),
+  research: l("Connect questions, design a study and simulate a test.", "连接问题，设计研究并模拟检验。"),
   network: l("Trace historical influences and connect your own ideas.", "追踪历史影响，连接你自己的想法。"),
   reconstruction: l("Look back at a belief through your younger and present selves.", "对照过去与当下，回顾一种信念。"),
   sandbox: l("Examine a decision from six perspectives.", "从六种视角审视一个决定。"),
@@ -38,6 +44,11 @@ export function PhilosophyOverview() {
         <p className="serif">{t("labSubtitle")}</p>
       </header>
 
+      <Link href="/philosophy/suffering" className="research-feature">
+        <span className="phil-kicker">{lang === "zh" ? "研究专题" : "Research study"}</span>
+        <span className="serif">{lang === "zh" ? "痛苦的认知建构：超越意义" : "The Construction of Suffering: Beyond Meaning"}</span>
+        <span aria-hidden>↗</span>
+      </Link>
       <section aria-labelledby="collection-name">
         <div className="lab-section-title">
           <div>
@@ -93,7 +104,7 @@ export function PhilosophyOverview() {
           <p className="text-[13px] leading-relaxed text-muted">{t("privacy")}</p>
           <p className="mt-2 text-[13px] leading-relaxed text-muted">
             {lang === "zh"
-              ? "反思类别（虚无感、荒诞感、无力感、孤独感、认知迷失）是反思工具，而非临床诊断。本实验室不会自动填入任何个人经历。"
+              ? "反思类别（虚无感、荒诞感、无力感、孤独感、认知失序）是反思工具，而非临床诊断。本实验室不会自动填入任何个人经历。"
               : "Reflection categories (nihility, absurdity, powerlessness, loneliness, disorientation) are reflective tools, not clinical diagnoses. The lab never pre-fills autobiographical content."}
           </p>
         </section>

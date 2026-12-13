@@ -96,8 +96,8 @@ describe("curated content integrity", () => {
     }
   });
 
-  it("debates cover all seven topics for every framework", () => {
-    expect(DEBATE_TOPICS).toHaveLength(7);
+  it("debates cover all ten topics for every framework", () => {
+    expect(DEBATE_TOPICS).toHaveLength(10);
     for (const t of DEBATE_TOPICS) {
       expect(filled(t.question) && filled(t.unresolved)).toBe(true);
       for (const f of FRAMEWORK_IDS) {

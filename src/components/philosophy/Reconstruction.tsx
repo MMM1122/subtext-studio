@@ -1,12 +1,9 @@
 "use client";
+import { Diagram } from "./research/Map";
+import { useFragment, Versions, useSheet } from "./research/Shared";
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
-import {
-  REFLECTION_HINTS,
-  REFLECTION_LABELS,
-  TIMELINE_KIND_LABELS,
-  UNCERTAINTY_LABELS,
-} from "@/features/philosophy/i18n";
+import { REFLECTION_HINTS, REFLECTION_LABELS, TIMELINE_KIND_LABELS, UNCERTAINTY_LABELS } from "@/features/philosophy/i18n";
 import {
   REFLECTION_CATEGORIES,
   TIMELINE_KINDS,
@@ -41,16 +38,23 @@ const KIND_TONE: Record<TimelineKind, string> = {
   question: "bg-sage",
   emotion: "bg-[#a5574a]",
   conflict: "bg-[#b0703a]",
+  reading: "bg-gold",
+  experience: "bg-sage",
+  interpretation: "bg-accent",
   "new-knowledge": "bg-[#6b7f99]",
   "current-belief": "bg-accent",
   unresolved: "bg-line",
 };
 
-type Tab = "timeline" | "reflections" | "compare";
+type Tab = "timeline" | "reflections" | "compare" | "schema";
 
 export function ReconstructionStudio() {
   const { t, lang } = useT();
-  const [tab, setTab] = useState<Tab>("timeline");
+  const [hash, id] = useFragment().split("/");
+  const tab: Tab = hash === "reflections" || hash === "compare" || hash === "schema" ? hash : "timeline";
+  const setTab = (v: Tab) => {
+    window.location.hash = v;
+  };
   const zh = lang === "zh";
   return (
     <PhilPage
@@ -69,11 +73,13 @@ export function ReconstructionStudio() {
         items={[
           { value: "timeline", label: zh ? "思想时间线" : "Intellectual timeline" },
           { value: "reflections", label: zh ? "反思" : "Reflections" },
+          { value: "schema", label: zh ? "认知图式" : "Belief graph" },
           { value: "compare", label: zh ? "过去的自己 / 现在的自己" : "Younger self / present self" },
         ]}
       />
       {tab === "timeline" && <TimelineView />}
-      {tab === "reflections" && <ReflectionsView />}
+      {tab === "reflections" && <ReflectionsView key={id} initial={id} />}
+      {tab === "schema" && <Diagram mode="schema" />}
       {tab === "compare" && <CompareView />}
     </PhilPage>
   );
@@ -91,13 +97,20 @@ function TimelineView() {
   const zh = lang === "zh";
   if (!entries) return <Loading />;
   const term = q.trim().toLowerCase();
-  const shown = entries.filter((e) => (filter === "all" || e.kind === filter) && (!term || `${e.title} ${e.body} ${e.period}`.toLowerCase().includes(term)));
+  const shown = entries.filter(
+    (e) => (filter === "all" || e.kind === filter) && (!term || `${e.title} ${e.body} ${e.period}`.toLowerCase().includes(term)),
+  );
   const reorderable = filter === "all" && !term;
 
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Select value={kind} onChange={(e) => setKind(e.target.value as TimelineKind)} aria-label={zh ? "条目类型" : "Entry type"} className="w-auto">
+        <Select
+          value={kind}
+          onChange={(e) => setKind(e.target.value as TimelineKind)}
+          aria-label={zh ? "条目类型" : "Entry type"}
+          className="w-auto"
+        >
           {TIMELINE_KINDS.map((k) => (
             <option key={k} value={k}>
               {tl(TIMELINE_KIND_LABELS[k])}
@@ -108,8 +121,19 @@ function TimelineView() {
           <Plus size={14} /> {zh ? "添加条目" : "Add entry"}
         </Button>
         <div className="ml-auto flex flex-wrap gap-2">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="h-9 w-40 rounded-md border border-line bg-bg px-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-accent focus:outline-none" />
-          <Select value={filter} onChange={(e) => setFilter(e.target.value as TimelineKind | "all")} aria-label={zh ? "筛选" : "Filter"} className="w-auto">
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t("search")}
+            aria-label={t("search")}
+            className="h-9 w-40 rounded-md border border-line bg-bg px-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-accent focus:outline-none"
+          />
+          <Select
+            value={filter}
+            onChange={(e) => setFilter(e.target.value as TimelineKind | "all")}
+            aria-label={zh ? "筛选" : "Filter"}
+            className="w-auto"
+          >
             <option value="all">{t("all")}</option>
             {TIMELINE_KINDS.map((k) => (
               <option key={k} value={k}>
@@ -132,22 +156,50 @@ function TimelineView() {
         <ol className="relative space-y-3 border-l border-gold/40 pl-6">
           {shown.map((e, i) => (
             <li key={e.id} className="relative">
-              <span aria-hidden className={cn("absolute -left-[30px] top-4 h-3 w-3 rounded-full border-2 border-bg", KIND_TONE[e.kind])} />
+              <span
+                aria-hidden
+                className={cn("absolute -left-[30px] top-4 h-3 w-3 rounded-full border-2 border-bg", KIND_TONE[e.kind])}
+              />
               <div className="rounded-lg border border-line bg-bg p-3">
                 <div className="mb-2 flex flex-wrap items-center gap-2">
-                  <Select value={e.kind} onChange={(ev) => void updateTimelineEntry(e.id, { kind: ev.target.value as TimelineKind })} aria-label={zh ? "条目类型" : "Entry type"} className="h-7 w-auto text-xs">
+                  <Select
+                    value={e.kind}
+                    onChange={(ev) => void updateTimelineEntry(e.id, { kind: ev.target.value as TimelineKind })}
+                    aria-label={zh ? "条目类型" : "Entry type"}
+                    className="h-7 w-auto text-xs"
+                  >
                     {TIMELINE_KINDS.map((k) => (
                       <option key={k} value={k}>
                         {tl(TIMELINE_KIND_LABELS[k])}
                       </option>
                     ))}
                   </Select>
-                  <BufferedInput value={e.period} onCommit={(v) => void updateTimelineEntry(e.id, { period: v })} placeholder={zh ? "时期（如：2019、大学时）" : "When (e.g. 2019, at university)"} aria-label={zh ? "时期" : "Period"} className="h-7 w-48 text-xs" />
+                  <BufferedInput
+                    value={e.period}
+                    onCommit={(v) => void updateTimelineEntry(e.id, { period: v })}
+                    placeholder={zh ? "时期（如：2019、大学时）" : "When (e.g. 2019, at university)"}
+                    aria-label={zh ? "时期" : "Period"}
+                    className="h-7 w-48 text-xs"
+                  />
                   <div className="ml-auto flex items-center gap-0.5">
-                    <Button size="icon-sm" variant="ghost" disabled={!reorderable || i === 0} onClick={() => void moveTimelineEntry(e.id, -1)} aria-label={t("moveUp")} title={t("moveUp")}>
+                    <Button
+                      size="icon-sm"
+                      variant="ghost"
+                      disabled={!reorderable || i === 0}
+                      onClick={() => void moveTimelineEntry(e.id, -1)}
+                      aria-label={t("moveUp")}
+                      title={t("moveUp")}
+                    >
                       <ArrowUp size={14} />
                     </Button>
-                    <Button size="icon-sm" variant="ghost" disabled={!reorderable || i === shown.length - 1} onClick={() => void moveTimelineEntry(e.id, 1)} aria-label={t("moveDown")} title={t("moveDown")}>
+                    <Button
+                      size="icon-sm"
+                      variant="ghost"
+                      disabled={!reorderable || i === shown.length - 1}
+                      onClick={() => void moveTimelineEntry(e.id, 1)}
+                      aria-label={t("moveDown")}
+                      title={t("moveDown")}
+                    >
                       <ArrowDown size={14} />
                     </Button>
                     <Button size="icon-sm" variant="ghost" onClick={() => setDel(e)} aria-label={t("delete")} title={t("delete")}>
@@ -155,8 +207,21 @@ function TimelineView() {
                     </Button>
                   </div>
                 </div>
-                <BufferedInput value={e.title} onCommit={(v) => void updateTimelineEntry(e.id, { title: v })} placeholder={zh ? "一句话概括" : "In one line"} aria-label={t("title")} className="serif mb-2 text-[15px]" />
-                <BufferedInput multiline rows={2} value={e.body} onCommit={(v) => void updateTimelineEntry(e.id, { body: v })} placeholder={zh ? "细节、来源、你当时的想法……" : "Details, source, what you thought at the time…"} aria-label={t("notes")} />
+                <BufferedInput
+                  value={e.title}
+                  onCommit={(v) => void updateTimelineEntry(e.id, { title: v })}
+                  placeholder={zh ? "一句话概括" : "In one line"}
+                  aria-label={t("title")}
+                  className="serif mb-2 text-[15px]"
+                />
+                <BufferedInput
+                  multiline
+                  rows={2}
+                  value={e.body}
+                  onCommit={(v) => void updateTimelineEntry(e.id, { body: v })}
+                  placeholder={zh ? "细节、来源、你当时的想法……" : "Details, source, what you thought at the time…"}
+                  aria-label={t("notes")}
+                />
               </div>
             </li>
           ))}
@@ -178,10 +243,10 @@ function TimelineView() {
 
 /* ---------------- Reflections ---------------- */
 
-function ReflectionsView() {
+function ReflectionsView({ initial }: { initial?: string }) {
   const { tl, lang } = useT();
   const reflections = useReflections();
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(initial ?? null);
   const [category, setCategory] = useState<ReflectionCategory | "">("");
   const [catFilter, setCatFilter] = useState<ReflectionCategory | "all">("all");
   const zh = lang === "zh";
@@ -202,7 +267,10 @@ function ReflectionsView() {
             key={c}
             aria-pressed={category === c}
             onClick={() => setCategory(category === c ? "" : c)}
-            className={cn("rounded-md border p-2.5 text-left transition-colors", category === c ? "border-accent bg-accent/10" : "border-line hover:border-accent/50")}
+            className={cn(
+              "rounded-md border p-2.5 text-left transition-colors",
+              category === c ? "border-accent bg-accent/10" : "border-line hover:border-accent/50",
+            )}
           >
             <div className="serif text-[14px] text-ink">{tl(REFLECTION_LABELS[c])}</div>
             <div className="mt-0.5 text-[11.5px] leading-snug text-muted">{tl(REFLECTION_HINTS[c])}</div>
@@ -220,7 +288,12 @@ function ReflectionsView() {
           <Plus size={14} /> {zh ? "新建反思" : "New reflection"}
           {category ? ` · ${tl(REFLECTION_LABELS[category])}` : ""}
         </Button>
-        <Select value={catFilter} onChange={(e) => setCatFilter(e.target.value as ReflectionCategory | "all")} aria-label={zh ? "筛选" : "Filter"} className="ml-auto w-auto">
+        <Select
+          value={catFilter}
+          onChange={(e) => setCatFilter(e.target.value as ReflectionCategory | "all")}
+          aria-label={zh ? "筛选" : "Filter"}
+          className="ml-auto w-auto"
+        >
           <option value="all">{zh ? "全部类别" : "All categories"}</option>
           {REFLECTION_CATEGORIES.map((c) => (
             <option key={c} value={c}>
@@ -238,11 +311,15 @@ function ReflectionsView() {
               <button
                 onClick={() => setOpen(r.id)}
                 aria-current={open === r.id}
-                className={cn("w-full rounded-md border px-3 py-2 text-left", open === r.id ? "border-accent bg-surface" : "border-line hover:bg-surface/60")}
+                className={cn(
+                  "w-full rounded-md border px-3 py-2 text-left",
+                  open === r.id ? "border-accent bg-surface" : "border-line hover:bg-surface/60",
+                )}
               >
                 <div className="truncate text-[13.5px] text-ink">{r.title || (zh ? "未命名反思" : "Untitled reflection")}</div>
                 <div className="text-[11px] text-muted">
-                  {r.category ? tl(REFLECTION_LABELS[r.category]) : zh ? "无类别" : "No category"} · {new Date(r.updatedAt).toLocaleDateString()}
+                  {r.category ? tl(REFLECTION_LABELS[r.category]) : zh ? "无类别" : "No category"} ·{" "}
+                  {new Date(r.updatedAt).toLocaleDateString()}
                 </div>
               </button>
             </li>
@@ -266,12 +343,17 @@ function ReflectionEditor({ r, onDeleted }: { r: Reflection; onDeleted: () => vo
   const { t, tl, lang } = useT();
   const [confirm, setConfirm] = useState(false);
   const zh = lang === "zh";
+  const sheet = useSheet("reflection:" + r.id);
   const set = (changes: Partial<Reflection>) => void updateReflection(r.id, changes);
   return (
     <div className="space-y-4 rounded-lg border border-line bg-bg p-4">
       <div className="flex flex-wrap items-end gap-3">
         <Field label={t("title")} className="min-w-[200px] flex-1">
-          <BufferedInput value={r.title} onCommit={(v) => set({ title: v })} placeholder={zh ? "给这段经历一个名字" : "Name this experience"} />
+          <BufferedInput
+            value={r.title}
+            onCommit={(v) => set({ title: v })}
+            placeholder={zh ? "给这段经历一个名字" : "Name this experience"}
+          />
         </Field>
         <Field label={zh ? "类别（可选）" : "Category (optional)"}>
           <Select value={r.category ?? ""} onChange={(e) => set({ category: (e.target.value || null) as ReflectionCategory | null })}>
@@ -295,16 +377,25 @@ function ReflectionEditor({ r, onDeleted }: { r: Reflection; onDeleted: () => vo
       </div>
 
       <div className="phil-rule grid gap-3 border-t pt-4 md:grid-cols-2">
-        <Field label={zh ? "记忆中的经历" : "Remembered experience"} hint={zh ? "尽量只写发生了什么。" : "As close to what happened as you can."}>
+        <Field
+          label={zh ? "记忆中的经历" : "Remembered experience"}
+          hint={zh ? "尽量只写发生了什么。" : "As close to what happened as you can."}
+        >
           <BufferedInput multiline rows={3} value={r.remembered} onCommit={(v) => set({ remembered: v })} />
         </Field>
-        <Field label={zh ? "当前的诠释" : "Current interpretation"} hint={zh ? "你现在认为它意味着什么。" : "What you now take it to mean."}>
+        <Field
+          label={zh ? "当前的诠释" : "Current interpretation"}
+          hint={zh ? "你现在认为它意味着什么。" : "What you now take it to mean."}
+        >
           <BufferedInput multiline rows={3} value={r.interpretation} onCommit={(v) => set({ interpretation: v })} />
         </Field>
         <Field label={zh ? "支持证据" : "Supporting evidence"} hint={zh ? "什么支持这一诠释？" : "What supports this interpretation?"}>
           <BufferedInput multiline rows={3} value={r.evidence} onCommit={(v) => set({ evidence: v })} />
         </Field>
-        <Field label={zh ? "替代解释" : "Alternative explanation"} hint={zh ? "还有什么别的方式能解释它？" : "How else could it be explained?"}>
+        <Field
+          label={zh ? "替代解释" : "Alternative explanation"}
+          hint={zh ? "还有什么别的方式能解释它？" : "How else could it be explained?"}
+        >
           <BufferedInput multiline rows={3} value={r.alternative} onCommit={(v) => set({ alternative: v })} />
         </Field>
       </div>
@@ -322,6 +413,21 @@ function ReflectionEditor({ r, onDeleted }: { r: Reflection; onDeleted: () => vo
           <BufferedInput value={r.uncertaintyNote} onCommit={(v) => set({ uncertaintyNote: v })} />
         </Field>
       </div>
+      <Versions
+        sheet={sheet}
+        initial={{
+          title: r.title,
+          category: r.category ?? "",
+          younger: r.younger,
+          present: r.present,
+          remembered: r.remembered,
+          interpretation: r.interpretation,
+          evidence: r.evidence,
+          alternative: r.alternative,
+          uncertainty: r.uncertainty,
+          uncertaintyNote: r.uncertaintyNote,
+        }}
+      />
       <div className="flex justify-between">
         <p className="text-[11.5px] text-muted">{zh ? "自动保存在本地" : "Saved locally as you type"}</p>
         <Button size="sm" variant="danger" onClick={() => setConfirm(true)}>
@@ -397,7 +503,11 @@ function CompareView() {
               <li key={r.id} className="rounded-lg border border-line p-4">
                 <div className="mb-2 flex items-center gap-2">
                   <span className="serif text-[15px] text-ink">{r.title || (zh ? "未命名反思" : "Untitled reflection")}</span>
-                  {r.category && <span className="rounded border border-line px-1.5 py-0.5 text-[10.5px] text-muted">{tl(REFLECTION_LABELS[r.category])}</span>}
+                  {r.category && (
+                    <span className="rounded border border-line px-1.5 py-0.5 text-[10.5px] text-muted">
+                      {tl(REFLECTION_LABELS[r.category])}
+                    </span>
+                  )}
                   <span className="ml-auto text-[11px] text-muted">
                     {zh ? "不确定程度" : "Uncertainty"}: {tl(UNCERTAINTY_LABELS[r.uncertainty])}
                   </span>

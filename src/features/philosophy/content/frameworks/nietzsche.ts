@@ -5,10 +5,10 @@ export const nietzsche: Framework = {
   id: "nietzsche",
   thinker: l("Friedrich Nietzsche", "弗里德里希·尼采"),
   works: l(
-    "Thus Spoke Zarathustra · The Gay Science · Beyond Good and Evil",
-    "《查拉图斯特拉如是说》·《快乐的科学》·《善恶的彼岸》",
+    "Thus Spoke Zarathustra · The Gay Science · Beyond Good and Evil · On the Genealogy of Morality",
+    "《查拉图斯特拉如是说》·《快乐的科学》·《善恶的彼岸》·《道德谱系学》",
   ),
-  years: "1844–1900 · 1882/1887, 1883–85, 1886",
+  years: "1844–1900 · 1882/1887, 1883–85, 1886, 1887",
   genre: "philosophical-literature",
   color: "#7A4E3A",
   summary: l(
@@ -40,6 +40,9 @@ export const nietzsche: Framework = {
     l("What would a higher, self-overcoming form of human life look like?", "一种更高的、自我超越的人类生活会是什么样子？"),
   ],
   concepts: [
+ {term:l("Three metamorphoses","精神三变"), definition:l("Zarathustra depicts the camel bearing inherited burdens, the lion winning freedom to refuse, and the child beginning creative play.","查拉图斯特拉以骆驼承担传统重负、狮子赢得拒绝的自由、孩子开启创造性游戏来描绘精神变化。"),voice:"literary"},
+ {term:l("Ascetic ideal","禁欲理想"),definition:l("A way of valuing that gives distress a purpose through self-denial. In Genealogy III §28 it preserves willing at a cost.","通过自我否定赋予痛苦目的的价值方式。《道德谱系学》第三篇第28节指出，它以代价维系意志。"),voice:"author"},
+ {term:l("Self-overcoming and revaluation","自我超越与价值重估"),definition:l("Turn critical attention toward the very standards by which one has judged success. Their origins and effects become objects of inquiry.","把批判指向自己用以判断成功的标准，考察其来源和影响。"),voice:"interpretation"},
     {
       term: l("Death of God", "上帝之死"),
       definition: l(
@@ -267,5 +270,5 @@ export const nietzsche: Framework = {
     l("Is it morally acceptable to affirm all suffering, including the suffering of others?", "肯定一切苦难，包括他人的苦难，在道德上是否可接受？"),
     l("Is a life of self-overcoming compatible with peace?", "自我超越的生活与内心的平静能否相容？"),
   ],
-  referenceIds: ["sep-nietzsche", "gut-zarathustra", "gut-gayscience", "gut-bge", "kaufmann-nietzsche", "reginster-affirmation", "leiter-morality"],
+  referenceIds: ["sep-nietzsche","genealogy", "gut-zarathustra", "gut-gayscience", "gut-bge", "kaufmann-nietzsche", "reginster-affirmation", "leiter-morality"],
 };

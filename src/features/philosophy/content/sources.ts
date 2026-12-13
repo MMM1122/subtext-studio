@@ -53,6 +53,7 @@ export const SOURCES: Source[] = [
     frameworks: ["rand"],
     note: l("Academic overview of Rand's ethics, epistemology and politics, including criticisms.", "对兰德伦理学、认识论与政治哲学的学术综述，包括批评。"),
   },
+  {id:"genealogy",type:"primary",title:"On the Genealogy of Morality, III §28 (trans. Horace B. Samuel)",author:"Friedrich Nietzsche",year:"1887",frameworks:["nietzsche"],url:"https://www.gutenberg.org/ebooks/52319",publicDomain:true,note:l("Read the conclusion of the Third Essay on the ascetic ideal and the interpretation of suffering.","阅读第三篇结尾关于禁欲理想与痛苦诠释的讨论。")},
   // ---- Primary texts (public domain where marked)
   {
     id: "gut-wwr1",

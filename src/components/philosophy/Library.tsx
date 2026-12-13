@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import { central, replies } from "@/features/philosophy/research/readings";
+import { Note } from "./research/Shared";
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { ArrowLeft, Columns3, ExternalLink, Grid2X2, List, Search, X } from "lucide-react";
@@ -51,7 +53,7 @@ export function FrameworkShelf({
               </div>
               <h2 className="serif">{tl(f.thinker)}</h2>
               <p className="framework-works serif">{tl(f.works)}</p>
-              <p className="framework-intro">{tl(detailed ? f.summary : f.problems[0])}</p>
+              <p className="framework-intro">{tl(detailed ? f.summary : central[f.id])}</p>
               {detailed && (
                 <div className="concept-list" aria-label={lang === "zh" ? "核心概念" : "Core concepts"}>
                   {f.concepts.slice(0, 3).map((c) => (
@@ -200,7 +202,7 @@ function Bullets({ items }: { items: string[] }) {
 }
 
 export function FrameworkDetail({ id }: { id: FrameworkId }) {
-  const { t, tl } = useT();
+  const { t, tl, lang } = useT();
   const f = FRAMEWORKS[id];
   return (
     <div className="lab-reader mx-auto flex w-full max-w-7xl gap-10 px-5 py-8 md:px-8">
@@ -234,6 +236,15 @@ export function FrameworkDetail({ id }: { id: FrameworkId }) {
           </div>
         </header>
 
+        <details className="rs-panel">
+          <summary>{lang === "zh" ? "我的批注" : "Personal annotations"}</summary>
+          <Note id={"annotation:" + id} title={["Passage, interpretation and objections", "段落、理解与反驳"]} />
+        </details>
+        {id === "nietzsche" && (
+          <Link className="lab-action" href="/philosophy/suffering">
+            {lang === "zh" ? "第三篇 §28 · 探究痛苦" : "Third Essay §28 · Investigate suffering"} ↗
+          </Link>
+        )}
         <Section id="context" title={t("s_context")}>
           <Bullets items={f.context.map(tl)} />
         </Section>
@@ -309,6 +320,9 @@ export function FrameworkDetail({ id }: { id: FrameworkId }) {
               </li>
             ))}
           </ul>
+        </Section>
+        <Section id="reply" title={lang === "zh" ? "可能的回应 · 诠释" : "Possible reply · interpretation"}>
+          <p>{tl(replies[id])}</p>
         </Section>
         <Section id="misunderstandings" title={t("s_misunderstandings")}>
           <ul className="space-y-3">

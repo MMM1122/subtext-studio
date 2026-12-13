@@ -27,6 +27,7 @@ import {
 import { ArrowLeftRight, ArrowRight, Plus, RotateCcw, Search, SlidersHorizontal, Trash2, X } from "lucide-react";
 import { FRAMEWORK_LIST, FRAMEWORKS } from "@/features/philosophy/content/frameworks";
 import { EDGE_BASIS_LABELS, EDGE_KIND_LABELS, NODE_KIND_LABELS } from "@/features/philosophy/i18n";
+import { FRAMEWORK_CONFLICTS, conflictKey } from "@/features/philosophy/content/lenses";
 import { analyseNode } from "@/features/philosophy/logic";
 import {
   EDGE_BASES,
@@ -40,7 +41,16 @@ import {
   type ThoughtNode,
 } from "@/features/philosophy/types";
 import { useThoughtEdges, useThoughtNodes } from "@/lib/philosophy/hooks";
-import { addEdge, addNode, deleteEdge, deleteNode, ensureNetworkSeed, restoreSeedNetwork, updateEdge, updateNode } from "@/lib/philosophy/repo";
+import {
+  addEdge,
+  addNode,
+  deleteEdge,
+  deleteNode,
+  ensureNetworkSeed,
+  restoreSeedNetwork,
+  updateEdge,
+  updateNode,
+} from "@/lib/philosophy/repo";
 import { useT } from "@/stores/philosophy";
 import { toast } from "@/stores/ui";
 import { Button } from "@/components/ui/button";
@@ -60,6 +70,8 @@ const EDGE_COLOR: Record<EdgeKind, string> = {
   similarity: "#6b7f99",
   criticism: "#b0703a",
   source: "var(--sage)",
+  causal: "#996e8a",
+  evidence: "#45878b",
 };
 const BASIS_DASH: Record<EdgeBasis, string | undefined> = { documented: undefined, interpretive: "7 5", personal: "2 4" };
 
@@ -73,6 +85,11 @@ type NodeData = {
 type TNode = Node<NodeData, "thought">;
 
 const KIND_SHAPE: Record<NodeKind, string> = {
+  assumption: "rounded-md border-dashed px-3 py-2",
+  counterargument: "rounded-md px-3 py-2 text-danger",
+  experience: "rounded-full px-3 py-2",
+  paper: "rounded-sm px-3 py-2 serif",
+  model: "rounded-sm px-3 py-2 font-mono",
   philosopher: "rounded-md px-3 py-2 min-w-[150px] text-[14px] serif",
   book: "rounded-sm border-l-4 px-3 py-1.5 min-w-[150px] max-w-[194px] text-[13px] serif italic",
   concept: "rounded-full px-3.5 py-1.5 text-[13px]",
@@ -84,15 +101,27 @@ const KIND_SHAPE: Record<NodeKind, string> = {
 const ThoughtNodeView = memo(function ThoughtNodeView({ data, selected }: NodeProps<TNode>) {
   return (
     <div
-      className={cn("border bg-bg text-center text-ink shadow-sm transition-opacity", KIND_SHAPE[data.kind], data.dimmed && "opacity-25")}
+      className={cn(
+        "border bg-bg text-center text-ink shadow-sm transition-opacity",
+        KIND_SHAPE[data.kind],
+        data.dimmed && "opacity-25",
+      )}
       style={{
-        borderColor: selected ? "var(--accent)" : data.kind === "book" && data.color ? data.color : data.kind === "belief" ? "var(--accent)" : "var(--line)",
+        borderColor: selected
+          ? "var(--accent)"
+          : data.kind === "book" && data.color
+            ? data.color
+            : data.kind === "belief"
+              ? "var(--accent)"
+              : "var(--line)",
         boxShadow: selected ? "0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent)" : undefined,
         background: data.kind === "question" ? "color-mix(in srgb, var(--gold) 10%, var(--bg))" : undefined,
       }}
     >
       <Handle type="target" position={Position.Top} className="!h-2 !w-2" />
-      {data.kind === "philosopher" && <div className="mx-auto mb-1 h-[3px] w-8 rounded-full" style={{ background: data.color ?? "var(--gold)" }} />}
+      {data.kind === "philosopher" && (
+        <div className="mx-auto mb-1 h-[3px] w-8 rounded-full" style={{ background: data.color ?? "var(--gold)" }} />
+      )}
       {data.kind === "argument" && <span className="mr-1 font-mono text-gold">∴</span>}
       <span className="leading-snug">{data.title}</span>
       <Handle type="source" position={Position.Bottom} className="!h-2 !w-2" />
@@ -218,7 +247,9 @@ function NetworkInner() {
   const edges = useMemo<Edge[]>(
     () =>
       (edgesDb ?? [])
-        .filter((e) => edgeFilter.includes(e.kind) && basisFilter.includes(e.basis) && visibleIds.has(e.source) && visibleIds.has(e.target))
+        .filter(
+          (e) => edgeFilter.includes(e.kind) && basisFilter.includes(e.basis) && visibleIds.has(e.source) && visibleIds.has(e.target),
+        )
         .map((e) => {
           const sel = e.id === selectedEdge;
           const color = sel ? "var(--accent)" : EDGE_COLOR[e.kind];
@@ -261,13 +292,15 @@ function NetworkInner() {
   const nodeRow = selectedNode ? nodesDb.find((n) => n.id === selectedNode) : undefined;
   const edgeRow = selectedEdge ? edgesDb.find((e) => e.id === selectedEdge) : undefined;
   const matches = nodes.filter((n) => !n.data.dimmed);
-  const filterCount = NODE_KINDS.length + EDGE_KINDS.length + EDGE_BASES.length - kindFilter.length - edgeFilter.length - basisFilter.length;
+  const filterCount =
+    NODE_KINDS.length + EDGE_KINDS.length + EDGE_BASES.length - kindFilter.length - edgeFilter.length - basisFilter.length;
   const locate = (id: string) => {
     setSelectedNode(id);
     setSelectedEdge(null);
     void flow.fitView({ nodes: [{ id }], minZoom: 1, maxZoom: 1.1 });
   };
-  const toggle = <T,>(arr: T[], v: T, all: readonly T[]) => (arr.includes(v) ? arr.filter((x) => x !== v) : all.filter((x) => x === v || arr.includes(x)));
+  const toggle = <T,>(arr: T[], v: T, all: readonly T[]) =>
+    arr.includes(v) ? arr.filter((x) => x !== v) : all.filter((x) => x === v || arr.includes(x));
 
   return (
     <div className="thought-canvas flex h-full min-h-[640px] flex-col">
@@ -284,14 +317,25 @@ function NetworkInner() {
               void createNode();
             }}
           >
-            <Select value={newKind} onChange={(e) => setNewKind(e.target.value as NodeKind)} aria-label={lang === "zh" ? "节点类型" : "Node type"} className="h-8 w-auto text-xs">
+            <Select
+              value={newKind}
+              onChange={(e) => setNewKind(e.target.value as NodeKind)}
+              aria-label={lang === "zh" ? "节点类型" : "Node type"}
+              className="h-8 w-auto text-xs"
+            >
               {NODE_KINDS.map((k) => (
                 <option key={k} value={k}>
                   {tl(NODE_KIND_LABELS[k])}
                 </option>
               ))}
             </Select>
-            <Input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder={lang === "zh" ? "新节点标题" : "New node title"} aria-label={t("title")} className="h-8 w-48 text-xs" />
+            <Input
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              placeholder={lang === "zh" ? "新节点标题" : "New node title"}
+              aria-label={t("title")}
+              className="h-8 w-48 text-xs"
+            />
             <Button type="submit" size="sm" variant="primary" disabled={!newTitle.trim()}>
               <Plus size={13} /> {t("add")}
             </Button>
@@ -310,23 +354,47 @@ function NetworkInner() {
           </form>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <form className="relative flex min-w-0 flex-1 items-center gap-1 md:max-w-80"
+          <form
+            className="relative flex min-w-0 flex-1 items-center gap-1 md:max-w-80"
             onSubmit={(event) => {
               event.preventDefault();
               if (!q.trim() || !matches.length) return;
               const index = matches.findIndex((n) => n.id === selectedNode);
               locate(matches[(index + 1) % matches.length].id);
-            }}>
+            }}
+          >
             <Search size={13} className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted" />
-            <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="h-8 min-w-0 pl-7 text-sm" />
+            <Input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={t("search")}
+              aria-label={t("search")}
+              className="h-8 min-w-0 pl-7 text-sm"
+            />
             {q.trim() && (
-              <Button type="submit" size="sm" variant="outline" disabled={!matches.length} aria-label={lang === "zh" ? "下一个匹配项" : "Next match"}>
-                <span aria-live="polite">{matches.length}</span><ArrowRight size={14} />
+              <Button
+                type="submit"
+                size="sm"
+                variant="outline"
+                disabled={!matches.length}
+                aria-label={lang === "zh" ? "下一个匹配项" : "Next match"}
+              >
+                <span aria-live="polite">{matches.length}</span>
+                <ArrowRight size={14} />
               </Button>
             )}
           </form>
-          <Button size="sm" variant="outline" className="h-8" aria-controls="network-filters" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
-            <SlidersHorizontal size={14} /> {lang === "zh" ? "筛选" : "Filters"}{filterCount > 0 && ` (${filterCount})`}
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-8"
+            aria-controls="network-filters"
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen(!filtersOpen)}
+          >
+            <SlidersHorizontal size={14} /> {lang === "zh" ? "筛选" : "Filters"}
+            {filterCount > 0 && ` (${filterCount})`}
           </Button>
           <div className="ml-auto hidden flex-wrap items-center gap-3 text-xs text-muted xl:flex">
             {EDGE_BASES.map((b) => (
@@ -339,17 +407,44 @@ function NetworkInner() {
             ))}
           </div>
         </div>
-        <div id="network-filters" className={cn("mt-3 flex-wrap items-center gap-x-4 gap-y-2 text-[11.5px]", filtersOpen ? "flex" : "hidden")}>
-          <div className="flex flex-wrap items-center gap-1" role="group" aria-label={lang === "zh" ? "节点类型筛选" : "Node type filter"}>
+        <div
+          id="network-filters"
+          className={cn("mt-3 flex-wrap items-center gap-x-4 gap-y-2 text-[11.5px]", filtersOpen ? "flex" : "hidden")}
+        >
+          <div
+            className="flex flex-wrap items-center gap-1"
+            role="group"
+            aria-label={lang === "zh" ? "节点类型筛选" : "Node type filter"}
+          >
             {NODE_KINDS.map((k) => (
-              <button key={k} aria-pressed={kindFilter.includes(k)} onClick={() => setKindFilter(toggle(kindFilter, k, NODE_KINDS))} className={cn("h-6 rounded border px-1.5", kindFilter.includes(k) ? "border-accent/60 text-ink" : "border-line text-muted line-through")}>
+              <button
+                key={k}
+                aria-pressed={kindFilter.includes(k)}
+                onClick={() => setKindFilter(toggle(kindFilter, k, NODE_KINDS))}
+                className={cn(
+                  "h-6 rounded border px-1.5",
+                  kindFilter.includes(k) ? "border-accent/60 text-ink" : "border-line text-muted line-through",
+                )}
+              >
                 {tl(NODE_KIND_LABELS[k])}
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-1" role="group" aria-label={lang === "zh" ? "关系类型筛选" : "Edge type filter"}>
+          <div
+            className="flex flex-wrap items-center gap-1"
+            role="group"
+            aria-label={lang === "zh" ? "关系类型筛选" : "Edge type filter"}
+          >
             {EDGE_KINDS.map((k) => (
-              <button key={k} aria-pressed={edgeFilter.includes(k)} onClick={() => setEdgeFilter(toggle(edgeFilter, k, EDGE_KINDS))} className={cn("inline-flex h-6 items-center gap-1 rounded border px-1.5", edgeFilter.includes(k) ? "border-line text-ink" : "border-line text-muted line-through opacity-60")}>
+              <button
+                key={k}
+                aria-pressed={edgeFilter.includes(k)}
+                onClick={() => setEdgeFilter(toggle(edgeFilter, k, EDGE_KINDS))}
+                className={cn(
+                  "inline-flex h-6 items-center gap-1 rounded border px-1.5",
+                  edgeFilter.includes(k) ? "border-line text-ink" : "border-line text-muted line-through opacity-60",
+                )}
+              >
                 <span className="inline-block h-0.5 w-3" style={{ background: EDGE_COLOR[k] }} />
                 {tl(EDGE_KIND_LABELS[k])}
               </button>
@@ -357,7 +452,15 @@ function NetworkInner() {
           </div>
           <div className="flex flex-wrap items-center gap-1" role="group" aria-label={lang === "zh" ? "依据筛选" : "Basis filter"}>
             {EDGE_BASES.map((b) => (
-              <button key={b} aria-pressed={basisFilter.includes(b)} onClick={() => setBasisFilter(toggle(basisFilter, b, EDGE_BASES))} className={cn("inline-flex h-6 items-center gap-1.5 rounded border px-1.5", basisFilter.includes(b) ? "border-line text-ink" : "border-line text-muted line-through opacity-60")}>
+              <button
+                key={b}
+                aria-pressed={basisFilter.includes(b)}
+                onClick={() => setBasisFilter(toggle(basisFilter, b, EDGE_BASES))}
+                className={cn(
+                  "inline-flex h-6 items-center gap-1.5 rounded border px-1.5",
+                  basisFilter.includes(b) ? "border-line text-ink" : "border-line text-muted line-through opacity-60",
+                )}
+              >
                 <svg width="16" height="4" aria-hidden>
                   <line x1="0" y1="2" x2="16" y2="2" stroke="currentColor" strokeWidth="1.6" strokeDasharray={BASIS_DASH[b]} />
                 </svg>
@@ -371,7 +474,12 @@ function NetworkInner() {
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div ref={wrapRef} className="relative min-h-[390px] min-w-0 flex-1">
           {nodesDb.length === 0 ? (
-            <EmptyState title={lang === "zh" ? "网络是空的" : "The network is empty"} action={<Button onClick={() => void restoreSeedNetwork()}>{lang === "zh" ? "载入种子网络" : "Load seed network"}</Button>}>
+            <EmptyState
+              title={lang === "zh" ? "网络是空的" : "The network is empty"}
+              action={
+                <Button onClick={() => void restoreSeedNetwork()}>{lang === "zh" ? "载入种子网络" : "Load seed network"}</Button>
+              }
+            >
               {lang === "zh" ? "添加一个节点，或载入策划的种子网络。" : "Add a node above, or load the curated seed network."}
             </EmptyState>
           ) : (
@@ -381,7 +489,9 @@ function NetworkInner() {
               nodeTypes={nodeTypes}
               edgeTypes={edgeTypes}
               onNodesChange={onNodesChange}
-              onNodeDragStop={(_, node) => void updateNode(node.id, { position: { x: Math.round(node.position.x), y: Math.round(node.position.y) } })}
+              onNodeDragStop={(_, node) =>
+                void updateNode(node.id, { position: { x: Math.round(node.position.x), y: Math.round(node.position.y) } })
+              }
               onNodeClick={(_, n) => {
                 setSelectedNode(n.id);
                 setSelectedEdge(null);
@@ -409,16 +519,34 @@ function NetworkInner() {
             >
               <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="var(--line)" />
               <Controls showInteractive={false} fitViewOptions={{ padding: 0.1 }} />
-              <MiniMap pannable zoomable nodeColor={(n) => (n.data as NodeData).color ?? "var(--sage)"} maskColor="color-mix(in srgb, var(--bg) 70%, transparent)" />
+              <MiniMap
+                pannable
+                zoomable
+                nodeColor={(n) => (n.data as NodeData).color ?? "var(--sage)"}
+                maskColor="color-mix(in srgb, var(--bg) 70%, transparent)"
+              />
             </ReactFlow>
           )}
           <p className="pointer-events-none absolute bottom-3 left-16 hidden max-w-80 rounded bg-bg/90 px-2 py-1 text-xs text-muted xl:block">
-            {lang === "zh" ? "拖动节点底部的圆点到另一个节点以建立连接 · 点击节点查看分析" : "Drag from a node's dot to another node to connect · click a node for analysis"}
+            {lang === "zh"
+              ? "拖动节点底部的圆点到另一个节点以建立连接 · 点击节点查看分析"
+              : "Drag from a node's dot to another node to connect · click a node for analysis"}
           </p>
         </div>
         <aside key={nodeRow?.id ?? edgeRow?.id ?? "legend"} className="graph-inspector" data-open={Boolean(nodeRow || edgeRow)}>
           {nodeRow ? (
-            <NodePanel key={nodeRow.id} node={nodeRow} nodes={nodesDb} edges={edgesDb} onSelectNode={locate} onSelectEdge={(id) => { setSelectedEdge(id); setSelectedNode(null); }} onClose={() => setSelectedNode(null)} />
+            <NodePanel
+              key={nodeRow.id}
+              node={nodeRow}
+              nodes={nodesDb}
+              edges={edgesDb}
+              onSelectNode={locate}
+              onSelectEdge={(id) => {
+                setSelectedEdge(id);
+                setSelectedNode(null);
+              }}
+              onClose={() => setSelectedNode(null)}
+            />
           ) : edgeRow ? (
             <EdgePanel key={edgeRow.id} edge={edgeRow} nodes={nodesDb} onClose={() => setSelectedEdge(null)} />
           ) : (
@@ -437,8 +565,14 @@ function Legend({ nodes, onLocate }: { nodes: ThoughtNode[]; onLocate: (id: stri
       {nodes.length > 0 && (
         <Field label={lang === "zh" ? "定位思想家" : "Find a thinker"}>
           <Select value="" onChange={(e) => onLocate(e.target.value)}>
-            <option disabled value="">{lang === "zh" ? "选择节点" : "Go to a node…"}</option>
-            {nodes.map((n) => <option key={n.id} value={n.id}>{lang === "zh" && n.titleZh ? n.titleZh : n.title}</option>)}
+            <option disabled value="">
+              {lang === "zh" ? "选择节点" : "Go to a node…"}
+            </option>
+            {nodes.map((n) => (
+              <option key={n.id} value={n.id}>
+                {lang === "zh" && n.titleZh ? n.titleZh : n.title}
+              </option>
+            ))}
           </Select>
         </Field>
       )}
@@ -455,7 +589,41 @@ function Legend({ nodes, onLocate }: { nodes: ThoughtNode[]; onLocate: (id: stri
           </li>
         ))}
       </ul>
-      <Notice>{lang === "zh" ? "节点和连接保存在本浏览器中。种子内容可编辑或删除，并可随时恢复。" : "Nodes and links are saved in this browser. Seed content can be edited or deleted, and restored at any time."}</Notice>
+      <details>
+        <summary className="cursor-pointer text-ink">{lang === "zh" ? "六组思想张力" : "Six philosophical tensions"}</summary>
+        {(
+          [
+            ["schopenhauer", "nietzsche"],
+            ["nietzsche", "camus"],
+            ["thoreau", "rand"],
+            ["schopenhauer", "rand"],
+            ["rand", "maugham"],
+            ["thoreau", "maugham"],
+          ] as const
+        ).map(([a, b]) => (
+          <div key={a + b} className="my-4">
+            <div className="mb-1 flex flex-wrap gap-2">
+              {[a, b].map((id) =>
+                nodes.some((n) => n.id === "seed-" + id) ? (
+                  <button className="underline text-accent-ink" key={id} onClick={() => onLocate("seed-" + id)}>
+                    {tl(FRAMEWORKS[id].thinker)}
+                  </button>
+                ) : (
+                  <Link href={"/philosophy/library/" + id} key={id}>
+                    {tl(FRAMEWORKS[id].thinker)}
+                  </Link>
+                ),
+              )}
+            </div>
+            {tl(FRAMEWORK_CONFLICTS[conflictKey(a, b)])}
+          </div>
+        ))}
+      </details>
+      <Notice>
+        {lang === "zh"
+          ? "节点和连接保存在本浏览器中。种子内容可编辑或删除，并可随时恢复。"
+          : "Nodes and links are saved in this browser. Seed content can be edited or deleted, and restored at any time."}
+      </Notice>
     </div>
   );
 }
@@ -489,7 +657,10 @@ function NodePanel({
     <div className="space-y-4 p-4">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <div className="phil-kicker">{tl(NODE_KIND_LABELS[node.kind])}{node.seed ? ` · ${t("seedLabel")}` : ""}</div>
+          <div className="phil-kicker">
+            {tl(NODE_KIND_LABELS[node.kind])}
+            {node.seed ? ` · ${t("seedLabel")}` : ""}
+          </div>
           <h2 className="serif mt-0.5 text-[19px] leading-snug text-ink">{label(node)}</h2>
         </div>
         <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={t("close")}>
@@ -498,7 +669,11 @@ function NodePanel({
       </div>
 
       <Field label={t("title")}>
-        <BufferedInput value={titleVal} onCommit={(v) => void updateNode(node.id, zh ? { titleZh: v } : { title: v || t("untitled") })} aria-label={t("title")} />
+        <BufferedInput
+          value={titleVal}
+          onCommit={(v) => void updateNode(node.id, zh ? { titleZh: v } : { title: v || t("untitled") })}
+          aria-label={t("title")}
+        />
       </Field>
       <div className="grid grid-cols-2 gap-2">
         <Field label={lang === "zh" ? "类型" : "Type"}>
@@ -511,7 +686,10 @@ function NodePanel({
           </Select>
         </Field>
         <Field label={lang === "zh" ? "所属框架" : "Framework"}>
-          <Select value={node.frameworkId ?? ""} onChange={(e) => void updateNode(node.id, { frameworkId: (e.target.value || null) as FrameworkId | null })}>
+          <Select
+            value={node.frameworkId ?? ""}
+            onChange={(e) => void updateNode(node.id, { frameworkId: (e.target.value || null) as FrameworkId | null })}
+          >
             <option value="">—</option>
             {FRAMEWORK_LIST.map((f) => (
               <option key={f.id} value={f.id}>
@@ -522,25 +700,47 @@ function NodePanel({
         </Field>
       </div>
       <Field label={t("notes")}>
-        <BufferedInput multiline rows={3} value={notesVal} onCommit={(v) => void updateNode(node.id, zh ? { notesZh: v } : { notes: v })} aria-label={t("notes")} />
+        <BufferedInput
+          multiline
+          rows={3}
+          value={notesVal}
+          onCommit={(v) => void updateNode(node.id, zh ? { notesZh: v } : { notes: v })}
+          aria-label={t("notes")}
+        />
       </Field>
       {nodes.length > 1 && (
-        <form className="flex items-end gap-2" onSubmit={async (event) => {
-          event.preventDefault();
-          if (target && byId.has(target)) onSelectEdge((await addEdge(node.id, target)).id);
-        }}>
+        <form
+          className="flex items-end gap-2"
+          onSubmit={async (event) => {
+            event.preventDefault();
+            if (target && byId.has(target)) onSelectEdge((await addEdge(node.id, target)).id);
+          }}
+        >
           <label className="min-w-0 flex-1 text-xs text-muted">
             {zh ? "连接至" : "Connect to"}
             <Select className="mt-1" value={target} onChange={(event) => setTarget(event.target.value)}>
-              <option value="" disabled>{zh ? "选择节点" : "Choose a node"}</option>
-              {nodes.filter((n) => n.id !== node.id).map((n) => <option key={n.id} value={n.id}>{label(n)}</option>)}
+              <option value="" disabled>
+                {zh ? "选择节点" : "Choose a node"}
+              </option>
+              {nodes
+                .filter((n) => n.id !== node.id)
+                .map((n) => (
+                  <option key={n.id} value={n.id}>
+                    {label(n)}
+                  </option>
+                ))}
             </Select>
           </label>
-          <Button type="submit" disabled={!byId.has(target)}>{zh ? "连接" : "Connect"}</Button>
+          <Button type="submit" disabled={!byId.has(target)}>
+            {zh ? "连接" : "Connect"}
+          </Button>
         </form>
       )}
       {node.frameworkId && (
-        <Link href={`/philosophy/library/${node.frameworkId}`} className="inline-flex items-center gap-1.5 text-[12.5px] text-accent-ink underline underline-offset-2">
+        <Link
+          href={`/philosophy/library/${node.frameworkId}`}
+          className="inline-flex items-center gap-1.5 text-[12.5px] text-accent-ink underline underline-offset-2"
+        >
           <FrameworkDot id={node.frameworkId} /> {t("readMore")}: {tl(FRAMEWORKS[node.frameworkId].thinker)}
         </Link>
       )}
@@ -554,13 +754,19 @@ function NodePanel({
         </p>
         {a.tensions.length > 0 && (
           <Notice tone="warn" className="mt-2">
-            {lang === "zh" ? "张力：此节点同时与以下对象存在一致/相似与矛盾/批评关系——" : "Tension: this node both agrees with and contradicts or criticises — "}
-            {a.tensions.map((x) => (FRAMEWORKS[x as FrameworkId] ? tl(FRAMEWORKS[x as FrameworkId].thinker) : label(byId.get(x)))).join(", ")}
+            {lang === "zh"
+              ? "张力：此节点同时与以下对象存在一致/相似与矛盾/批评关系——"
+              : "Tension: this node both agrees with and contradicts or criticises — "}
+            {a.tensions
+              .map((x) => (FRAMEWORKS[x as FrameworkId] ? tl(FRAMEWORKS[x as FrameworkId].thinker) : label(byId.get(x))))
+              .join(", ")}
           </Notice>
         )}
         {node.kind === "belief" && a.degree === 0 && (
           <p className="mt-2 text-[12.5px] italic text-muted">
-            {lang === "zh" ? "把这个信念与某个概念或论证连接起来，看看哪些框架支持或挑战它。" : "Connect this belief to concepts or arguments to see which frameworks support or challenge it."}
+            {lang === "zh"
+              ? "把这个信念与某个概念或论证连接起来，看看哪些框架支持或挑战它。"
+              : "Connect this belief to concepts or arguments to see which frameworks support or challenge it."}
           </p>
         )}
         {a.frameworks.length > 0 && (
@@ -589,11 +795,16 @@ function NodePanel({
                       </button>
                       <div className="mt-0.5 flex items-center gap-1.5">
                         <EdgeBasisBadge basis={edge.basis} />
-                        <button className="text-[11px] text-muted underline-offset-2 hover:underline" onClick={() => onSelectEdge(edge.id)}>
+                        <button
+                          className="text-[11px] text-muted underline-offset-2 hover:underline"
+                          onClick={() => onSelectEdge(edge.id)}
+                        >
                           {t("edit")}
                         </button>
                       </div>
-                      {(zh ? edge.noteZh || edge.note : edge.note) && <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">{zh ? edge.noteZh || edge.note : edge.note}</p>}
+                      {(zh ? edge.noteZh || edge.note : edge.note) && (
+                        <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">{zh ? edge.noteZh || edge.note : edge.note}</p>
+                      )}
                     </div>
                   </li>
                 ))}
@@ -611,7 +822,9 @@ function NodePanel({
         onOpenChange={setConfirm}
         danger
         title={lang === "zh" ? "删除节点？" : "Delete node?"}
-        description={lang === "zh" ? `同时删除 ${a.degree} 条连接。` : `This also deletes ${a.degree} connection${a.degree === 1 ? "" : "s"}.`}
+        description={
+          lang === "zh" ? `同时删除 ${a.degree} 条连接。` : `This also deletes ${a.degree} connection${a.degree === 1 ? "" : "s"}.`
+        }
         confirmLabel={t("delete")}
         onConfirm={async () => {
           await deleteNode(node.id);
@@ -634,7 +847,10 @@ function EdgePanel({ edge, nodes, onClose }: { edge: ThoughtEdge; nodes: Thought
     <div className="space-y-4 p-4">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <div className="phil-kicker">{lang === "zh" ? "连接" : "Connection"}{edge.seed ? ` · ${t("seedLabel")}` : ""}</div>
+          <div className="phil-kicker">
+            {lang === "zh" ? "连接" : "Connection"}
+            {edge.seed ? ` · ${t("seedLabel")}` : ""}
+          </div>
           <h2 className="serif mt-0.5 text-[16px] leading-snug text-ink">
             {label(edge.source)} <span className="text-muted">→</span> {label(edge.target)}
           </h2>
@@ -662,13 +878,41 @@ function EdgePanel({ edge, nodes, onClose }: { edge: ThoughtEdge; nodes: Thought
         </Select>
       </Field>
       {edge.basis === "documented" && !edge.seed && (
-        <Notice tone="warn">{lang === "zh" ? "只有在你能给出来源时才标记为“有据可查”。请在备注中写明来源。" : "Only mark a link as documented if you can cite a source — add it in the note."}</Notice>
+        <Notice tone="warn">
+          {lang === "zh"
+            ? "只有在你能给出来源时才标记为“有据可查”。请在备注中写明来源。"
+            : "Only mark a link as documented if you can cite a source — add it in the note."}
+        </Notice>
+      )}
+      {edge.kind === "causal" && (
+        <Notice>
+          {zh
+            ? "这是一条因果假设。请标注时间次序、替代解释和可证伪条件。"
+            : "Causal hypothesis only. Note the timing, rival explanations and what would falsify the link."}
+        </Notice>
+      )}
+      {edge.kind === "evidence" && (
+        <Notice>
+          {zh
+            ? "记录研究、设计与结果。相关性本身不能证明因果。"
+            : "Cite the study, design and result. Association alone cannot establish causality."}
+        </Notice>
       )}
       {edge.kind === "influence" && edge.basis !== "documented" && (
-        <Notice>{lang === "zh" ? "“历史影响”通常应有文献依据；否则考虑使用“概念相似”。" : "Historical influence usually needs documentary evidence; otherwise consider “conceptual similarity”."}</Notice>
+        <Notice>
+          {lang === "zh"
+            ? "“历史影响”通常应有文献依据；否则考虑使用“概念相似”。"
+            : "Historical influence usually needs documentary evidence; otherwise consider “conceptual similarity”."}
+        </Notice>
       )}
       <Field label={t("notes")}>
-        <BufferedInput multiline rows={3} value={zh ? (edge.noteZh ?? edge.note) : edge.note} onCommit={(v) => void updateEdge(edge.id, zh ? { noteZh: v } : { note: v })} aria-label={t("notes")} />
+        <BufferedInput
+          multiline
+          rows={3}
+          value={zh ? (edge.noteZh ?? edge.note) : edge.note}
+          onCommit={(v) => void updateEdge(edge.id, zh ? { noteZh: v } : { note: v })}
+          aria-label={t("notes")}
+        />
       </Field>
       <div className="flex gap-2">
         <Button size="sm" variant="outline" onClick={() => void updateEdge(edge.id, { source: edge.target, target: edge.source })}>

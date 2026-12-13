@@ -197,8 +197,8 @@ export const FRAMEWORK_CONFLICTS: Record<string, L> = {
     "有据可查的影响，诠释性的差异：兰德早年钦佩尼采，后来拒斥其反理性主义；尼采不信任兰德所建构的那种体系。",
   ),
   "camus|nietzsche": l(
-    "Documented engagement: Camus discusses Nietzsche in The Rebel; both reject consolation, but Camus resists Nietzsche's aristocratic hardness.",
-    "有据可查的讨论：加缪在《反抗者》中论及尼采；两者都拒绝慰藉，但加缪抗拒尼采贵族式的冷酷。",
+    "Documented engagement: Camus discusses Nietzsche in The Rebel; both reject consolation, but Camus stresses lucid confrontation with the absurd where Nietzsche asks who will create values.",
+    "有据可查的讨论：加缪在《反抗者》中论及尼采；两者都拒绝慰藉，但加缪重视清醒面对荒诞，尼采则追问谁来创造价值。",
   ),
   "schopenhauer|thoreau": l(
     "Interpretive: both counsel reducing desire, but Thoreau finds vitality and joy in simplicity where Schopenhauer finds only relief.",
