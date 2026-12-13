@@ -1,4 +1,5 @@
 import type { DebatePosition, DebateTopic, Stance } from "../types";
+import { researchDebates } from "../research/debates";
 import { l } from "./l";
 
 type Pair = [string, string];
@@ -379,6 +380,7 @@ export const DEBATE_TOPICS: DebateTopic[] = [
       ),
     },
   },
+  ...researchDebates,
 ];
 
 export const DEBATE_BY_ID: Record<string, DebateTopic> = Object.fromEntries(DEBATE_TOPICS.map((d) => [d.id, d]));

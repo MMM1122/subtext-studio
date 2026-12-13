@@ -57,12 +57,12 @@ async def main():
         # Matrix
         await page.goto(BASE + "/philosophy/matrix"); await page.get_by_role("table").wait_for()
         cols = await page.locator("thead th").count()
-        ok("matrix default 3 frameworks", cols == 4)
+        ok("matrix default 3 frameworks", cols == 5)
         await page.get_by_role("button", name="Ayn Rand").click()
-        ok("matrix adds framework", await page.locator("thead th").count() == 5)
+        ok("matrix adds framework", await page.locator("thead th").count() == 6)
         for n in ["Arthur Schopenhauer", "Friedrich Nietzsche", "Albert Camus"]:
             await page.get_by_role("button", name=n).click()
-        ok("matrix requires two frameworks", await page.get_by_text("Select at least two frameworks").count() > 0)
+        ok("matrix compares one framework to my position", await page.locator("thead th").count() == 3)
         await page.get_by_role("button", name="Henry David Thoreau").click()
         await page.get_by_role("button", name="Meaning of life").last.click()
         ok("matrix focus panel", await page.get_by_role("link", name="Read framework").count() >= 2)
@@ -145,7 +145,7 @@ async def main():
         await page.get_by_role("button", name="W. Somerset Maugham").click()
         await page.get_by_label("Personal reflection").fill("Only one's own sacrifice can be justified.")
         await page.keyboard.press("Tab"); await page.wait_for_timeout(700)
-        ok("debate seven steps", await page.get_by_text("Unresolved issue").count() > 0)
+        ok("eight debate stages", await page.locator(".debate-content section h3 span.font-mono").count() == 8)
         await shot("09-debate")
 
         # Sources
@@ -188,7 +188,7 @@ async def main():
         await shot("11-camus-dark")
         await page.set_viewport_size({"width": 390, "height": 844})
         await page.get_by_role("button", name="Open navigation").click()
-        await page.get_by_role("link", name="Comparative Matrix").click()
+        await page.get_by_role("link", name="Comparative Philosophy").click()
         await page.get_by_role("table").wait_for()
         await page.get_by_role("button", name="3 frameworks").click()
         await page.get_by_role("button", name="Ayn Rand").click()

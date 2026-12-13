@@ -61,9 +61,23 @@ export async function restoreSeedNetwork(): Promise<number> {
   });
 }
 
-export async function addNode(kind: NodeKind, title: string, position: { x: number; y: number }, frameworkId: FrameworkId | null = null) {
+export async function addNode(
+  kind: NodeKind,
+  title: string,
+  position: { x: number; y: number },
+  frameworkId: FrameworkId | null = null,
+) {
   const t = now();
-  const node: ThoughtNode = { id: newId(), kind, title: title.trim() || "Untitled", notes: "", frameworkId, position, createdAt: t, updatedAt: t };
+  const node: ThoughtNode = {
+    id: newId(),
+    kind,
+    title: title.trim() || "Untitled",
+    notes: "",
+    frameworkId,
+    position,
+    createdAt: t,
+    updatedAt: t,
+  };
   await getPhilDB().nodes.add(node);
   return node;
 }
@@ -104,7 +118,16 @@ export async function addTimelineEntry(kind: TimelineKind, title = "") {
   const db = getPhilDB();
   const last = await db.timeline.orderBy("order").last();
   const t = now();
-  const entry: TimelineEntry = { id: newId(), kind, period: "", title, body: "", order: (last?.order ?? -1) + 1, createdAt: t, updatedAt: t };
+  const entry: TimelineEntry = {
+    id: newId(),
+    kind,
+    period: "",
+    title,
+    body: "",
+    order: (last?.order ?? -1) + 1,
+    createdAt: t,
+    updatedAt: t,
+  };
   await db.timeline.add(entry);
   return entry;
 }
@@ -158,7 +181,16 @@ export function updateReflection(id: string, changes: Partial<Omit<Reflection, "
 }
 
 export function deleteReflection(id: string) {
-  return getPhilDB().reflections.delete(id);
+  const db = getPhilDB();
+  const key = "reflection:" + id;
+  return db.transaction("rw", db.reflections, db.research, async () => {
+    await db.reflections.delete(id);
+    await db.research.delete(key);
+    await db.research
+      .where("id")
+      .startsWith("version:" + key + ":")
+      .delete();
+  });
 }
 
 /* ---------------- Decisions ---------------- */
@@ -188,8 +220,37 @@ export function updateDecision(id: string, changes: Partial<Omit<DecisionScenari
   return patch<DecisionScenario>(getPhilDB().decisions, id, { ...changes, updatedAt: now() });
 }
 
+// Keep indexed counterfactual notes aligned when a preceding option is deleted.
+export function removeDecisionAction(id: string, index: number) {
+  const db = getPhilDB();
+  return db.transaction("rw", db.decisions, db.research, async () => {
+    const decision = await db.decisions.get(id);
+    if (!decision || index < 0 || index >= decision.actions.length) return;
+    const sheet = await db.research.get("decision:" + id);
+    if (sheet) {
+      const { fields } = sheet;
+      for (let i = index; i < decision.actions.length; i++) {
+        const next = fields["option-" + (i + 1)];
+        if (next === undefined) delete fields["option-" + i];
+        else fields["option-" + i] = next;
+      }
+      await db.research.put({ ...sheet, updatedAt: now() });
+    }
+    await updateDecision(id, { actions: decision.actions.filter((_, i) => i !== index) });
+  });
+}
+
 export function deleteDecision(id: string) {
-  return getPhilDB().decisions.delete(id);
+  const db = getPhilDB();
+  const key = "decision:" + id;
+  return db.transaction("rw", db.decisions, db.research, async () => {
+    await db.decisions.delete(id);
+    await db.research.delete(key);
+    await db.research
+      .where("id")
+      .startsWith("version:" + key + ":")
+      .delete();
+  });
 }
 
 /* ---------------- Personal philosophy ---------------- */
@@ -198,7 +259,17 @@ export async function addBelief(kind: BeliefKind, text = "") {
   const db = getPhilDB();
   const last = await db.beliefs.orderBy("order").last();
   const t = now();
-  const b: BeliefItem = { id: newId(), kind, text, status: "uncertain", frameworks: [], note: "", order: (last?.order ?? -1) + 1, createdAt: t, updatedAt: t };
+  const b: BeliefItem = {
+    id: newId(),
+    kind,
+    text,
+    status: "uncertain",
+    frameworks: [],
+    note: "",
+    order: (last?.order ?? -1) + 1,
+    createdAt: t,
+    updatedAt: t,
+  };
   await db.beliefs.add(b);
   return b;
 }

@@ -11,7 +11,9 @@ import type {
 } from "@/features/philosophy/types";
 
 export const PHIL_DB_NAME = "subtext-philosophy";
-export const PHIL_SCHEMA_VERSION = 1;
+export const PHIL_SCHEMA_VERSION = 2;
+
+export type Sheet = { id: string; fields: Record<string, string>; updatedAt: number };
 
 interface Meta {
   id: string;
@@ -24,6 +26,7 @@ interface Meta {
  * schema needs no migration.
  */
 export class PhilosophyDB extends Dexie {
+  research!: EntityTable<Sheet, "id">;
   nodes!: EntityTable<ThoughtNode, "id">;
   edges!: EntityTable<ThoughtEdge, "id">;
   timeline!: EntityTable<TimelineEntry, "id">;
@@ -47,6 +50,7 @@ export class PhilosophyDB extends Dexie {
       debates: "id",
       meta: "id",
     });
+    this.version(2).stores({ research: "id, updatedAt" });
   }
 }
 
@@ -62,7 +66,17 @@ export function setPhilDB(db: PhilosophyDB | null) {
   _db = db;
 }
 
-export const PHIL_TABLES = ["nodes", "edges", "timeline", "reflections", "decisions", "beliefs", "versions", "debates"] as const;
+export const PHIL_TABLES = [
+  "nodes",
+  "edges",
+  "timeline",
+  "reflections",
+  "decisions",
+  "beliefs",
+  "versions",
+  "debates",
+  "research",
+] as const;
 export type PhilTable = (typeof PHIL_TABLES)[number];
 
 export function patch<T>(table: unknown, id: string, changes: Partial<T>): Promise<number> {

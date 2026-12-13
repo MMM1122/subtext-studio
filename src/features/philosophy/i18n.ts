@@ -79,6 +79,7 @@ export const NODE_KIND_LABELS: Record<NodeKind, L> = {
   argument: l("Argument", "论证"),
   question: l("Question", "问题"),
   belief: l("Personal belief", "个人信念"),
+  assumption:l("Assumption","假设"),counterargument:l("Counterargument","反驳"),experience:l("Experience","经历"),paper:l("Academic paper","学术论文"),model:l("Mathematical model","数学模型"),
 };
 
 export const EDGE_KIND_LABELS: Record<EdgeKind, L> = {
@@ -88,6 +89,7 @@ export const EDGE_KIND_LABELS: Record<EdgeKind, L> = {
   influence: l("Historical influence", "历史影响"),
   similarity: l("Conceptual similarity", "概念相似"),
   criticism: l("Criticism", "批评"),
+  causal:l("Hypothesized causation","因果假设"),evidence:l("Empirical support","实证支持"),
   source: l("Wrote / articulates", "著作/阐述"),
 };
 
@@ -103,6 +105,7 @@ export const TIMELINE_KIND_LABELS: Record<TimelineKind, L> = {
   question: l("Question raised by reading", "阅读引发的问题"),
   emotion: l("Emotional response", "情绪反应"),
   conflict: l("Conflicting assumption", "冲突的假设"),
+  reading:l("Book read","已读书籍"),experience:l("Subsequent experience","后续经历"),interpretation:l("Current interpretation","当前诠释"),
   "new-knowledge": l("New knowledge / experience", "新知识/新经验"),
   "current-belief": l("Current belief", "当前的信念"),
   unresolved: l("Unresolved question", "未解决的问题"),
@@ -113,7 +116,7 @@ export const REFLECTION_LABELS: Record<ReflectionCategory, L> = {
   absurdity: l("Absurdity", "荒诞感"),
   powerlessness: l("Powerlessness", "无力感"),
   loneliness: l("Loneliness", "孤独感"),
-  disorientation: l("Cognitive disorientation", "认知迷失"),
+  disorientation: l("Cognitive disorientation", "认知失序"),
 };
 
 export const REFLECTION_HINTS: Record<ReflectionCategory, L> = {
@@ -162,13 +165,16 @@ export const UI = {
   labName: l("Philosophy Lab", "哲学实验室"),
   overview: l("Overview", "总览"),
   library: l("Philosophy Library", "哲学文库"),
-  matrix: l("Comparative Matrix", "比较矩阵"),
+  matrix: l("Comparative Philosophy", "比较哲学"),
+  suffering:l("Construction of Suffering","痛苦的认知建构"),
+  modeling:l("Mathematical Modeling","数学建模"),
+  research:l("Research Design","研究设计"),
   network: l("Thought Network", "思想网络"),
   reconstruction: l("Cognitive Reconstruction", "认知重建"),
   sandbox: l("Decision Sandbox", "决策沙盘"),
-  builder: l("Personal Philosophy", "个人哲学"),
+  builder: l("My Philosophy", "我的思想"),
   debate: l("Debate Studio", "辩论工作室"),
-  sources: l("Reading & Sources", "阅读与文献"),
+  sources: l("Literature Library", "文献库"),
   search: l("Search", "搜索"),
   searchLibrary: l("Search concepts, arguments, criticisms…", "搜索概念、论证、批评……"),
   noResults: l("No matches.", "没有匹配结果。"),

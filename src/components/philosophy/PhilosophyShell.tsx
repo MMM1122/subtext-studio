@@ -4,6 +4,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   BookMarked,
+  FlaskConical,
+  Sigma,
+  Microscope,
   Brain,
   Menu as MenuIcon,
   ChevronRight,
@@ -37,11 +40,14 @@ export const PHIL_SECTIONS: { slug: string; key: UIKey; icon: typeof Library }[]
   { slug: "library", key: "library", icon: Library },
   { slug: "matrix", key: "matrix", icon: Columns3 },
   { slug: "network", key: "network", icon: GitFork },
+  { slug: "debate", key: "debate", icon: MessagesSquare },
   { slug: "reconstruction", key: "reconstruction", icon: Brain },
+  { slug: "suffering", key: "suffering", icon: FlaskConical },
+  { slug: "modeling", key: "modeling", icon: Sigma },
+  { slug: "research", key: "research", icon: Microscope },
+  { slug: "sources", key: "sources", icon: BookMarked },
   { slug: "sandbox", key: "sandbox", icon: Scale },
   { slug: "builder", key: "builder", icon: Sprout },
-  { slug: "debate", key: "debate", icon: MessagesSquare },
-  { slug: "sources", key: "sources", icon: BookMarked },
 ];
 
 function LangToggle() {
@@ -203,11 +209,12 @@ export function PhilosophyShell({ children }: { children: ReactNode }) {
         <span>Subtext Studio</span>
       </Link>
       <p>{lang === "zh" ? "探索" : "Explore"}</p>
-      {PHIL_SECTIONS.slice(0, 4).map(sectionLink)}
+      {PHIL_SECTIONS.slice(0, 6).map(sectionLink)}
+      <p>{lang === "zh" ? "研究" : "Research"}</p>
+      {PHIL_SECTIONS.slice(6, 10).map(sectionLink)}
       <p>{lang === "zh" ? "个人工作区" : "Personal workspace"}</p>
-      {PHIL_SECTIONS.slice(4, 8).map(sectionLink)}
+      {PHIL_SECTIONS.slice(10).map(sectionLink)}
       <div className="lab-nav-end">
-        {sectionLink(PHIL_SECTIONS[8])}
         <Link href="/library" className="lab-nav-item">
           <LibraryBig size={18} strokeWidth={1.6} />
           {lang === "zh" ? "我的文稿" : "Manuscripts"}

@@ -1,4 +1,6 @@
 "use client";
+import { Notebook, Meta } from "./research/Notebook";
+import { useFragment } from "./research/Shared";
 import { useMemo, useState } from "react";
 import { History, Plus, Save, Trash2 } from "lucide-react";
 import { FRAMEWORK_LIST, FRAMEWORKS } from "@/features/philosophy/content/frameworks";
@@ -26,18 +28,25 @@ export const STATUS_COLOR: Record<BeliefStatus, string> = {
 function StatusChip({ status }: { status: BeliefStatus }) {
   const { tl } = useT();
   return (
-    <span className="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10.5px] leading-none" style={{ borderColor: STATUS_COLOR[status], color: STATUS_COLOR[status] }}>
+    <span
+      className="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10.5px] leading-none"
+      style={{ borderColor: STATUS_COLOR[status], color: STATUS_COLOR[status] }}
+    >
       <span className="h-1.5 w-1.5 rounded-full" style={{ background: STATUS_COLOR[status] }} />
       {tl(BELIEF_STATUS_LABELS[status])}
     </span>
   );
 }
 
-type Tab = "build" | "history";
+type Tab = "build" | "history" | "propositions" | "meta";
 
 export function PhilosophyBuilder() {
   const { t, lang } = useT();
-  const [tab, setTab] = useState<Tab>("build");
+  const hash = useFragment().split("/")[0];
+  const tab: Tab = hash === "history" || hash === "propositions" || hash === "meta" ? hash : "build";
+  const setTab = (v: Tab) => {
+    window.location.hash = v;
+  };
   const zh = lang === "zh";
   return (
     <PhilPage
@@ -55,10 +64,12 @@ export function PhilosophyBuilder() {
         className="mb-5"
         items={[
           { value: "build", label: zh ? "构建" : "Build" },
+          { value: "propositions", label: zh ? "命题" : "Propositions" },
+          { value: "meta", label: zh ? "元推理" : "Meta-reasoning" },
           { value: "history", label: zh ? "版本与比较" : "Versions & comparison" },
         ]}
       />
-      {tab === "build" ? <BuildView /> : <HistoryView />}
+      {tab === "propositions" ? <Notebook claims /> : tab === "meta" ? <Meta /> : tab === "build" ? <BuildView /> : <HistoryView />}
     </PhilPage>
   );
 }
@@ -76,7 +87,12 @@ function BuildView() {
   const zh = lang === "zh";
   if (!items) return <Loading />;
   const term = q.trim().toLowerCase();
-  const shown = items.filter((i) => (kindFilter === "all" || i.kind === kindFilter) && (statusFilter === "all" || i.status === statusFilter) && (!term || `${i.text} ${i.note}`.toLowerCase().includes(term)));
+  const shown = items.filter(
+    (i) =>
+      (kindFilter === "all" || i.kind === kindFilter) &&
+      (statusFilter === "all" || i.status === statusFilter) &&
+      (!term || `${i.text} ${i.note}`.toLowerCase().includes(term)),
+  );
   const counts = statusCounts(items);
 
   return (
@@ -90,14 +106,25 @@ function BuildView() {
           setText("");
         }}
       >
-        <Select value={kind} onChange={(e) => setKind(e.target.value as BeliefKind)} aria-label={zh ? "类型" : "Kind"} className="w-auto">
+        <Select
+          value={kind}
+          onChange={(e) => setKind(e.target.value as BeliefKind)}
+          aria-label={zh ? "类型" : "Kind"}
+          className="w-auto"
+        >
           {BELIEF_KINDS.map((k) => (
             <option key={k} value={k}>
               {tl(BELIEF_KIND_LABELS[k])}
             </option>
           ))}
         </Select>
-        <Input value={text} onChange={(e) => setText(e.target.value)} placeholder={zh ? "写下一条信念、价值、原则……" : "Write a belief, value, principle…"} aria-label={zh ? "内容" : "Text"} className="min-w-[220px] flex-1" />
+        <Input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={zh ? "写下一条信念、价值、原则……" : "Write a belief, value, principle…"}
+          aria-label={zh ? "内容" : "Text"}
+          className="min-w-[220px] flex-1"
+        />
         <Button type="submit" variant="primary" disabled={!text.trim()}>
           <Plus size={14} /> {t("add")}
         </Button>
@@ -105,7 +132,12 @@ function BuildView() {
 
       <div className="flex flex-wrap items-center gap-2">
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="w-44" />
-        <Select value={kindFilter} onChange={(e) => setKindFilter(e.target.value as BeliefKind | "all")} aria-label={zh ? "类型筛选" : "Kind filter"} className="w-auto">
+        <Select
+          value={kindFilter}
+          onChange={(e) => setKindFilter(e.target.value as BeliefKind | "all")}
+          aria-label={zh ? "类型筛选" : "Kind filter"}
+          className="w-auto"
+        >
           <option value="all">{zh ? "全部类型" : "All kinds"}</option>
           {BELIEF_KINDS.map((k) => (
             <option key={k} value={k}>
@@ -119,7 +151,10 @@ function BuildView() {
               key={s}
               aria-pressed={statusFilter === s}
               onClick={() => setStatusFilter(s)}
-              className={cn("h-8 rounded-md border px-2 text-xs", statusFilter === s ? "border-accent bg-accent/10 text-ink" : "border-line text-muted hover:text-ink")}
+              className={cn(
+                "h-8 rounded-md border px-2 text-xs",
+                statusFilter === s ? "border-accent bg-accent/10 text-ink" : "border-line text-muted hover:text-ink",
+              )}
             >
               {s === "all" ? t("all") : `${tl(BELIEF_STATUS_LABELS[s])} · ${counts[s]}`}
             </button>
@@ -134,7 +169,13 @@ function BuildView() {
             toast(zh ? `已保存版本“${v.label}”` : `Saved version “${v.label}”`, "success");
           }}
         >
-          <Input value={versionLabel} onChange={(e) => setVersionLabel(e.target.value)} placeholder={zh ? "版本名称" : "Version name"} aria-label={zh ? "版本名称" : "Version name"} className="h-8 w-36 text-xs" />
+          <Input
+            value={versionLabel}
+            onChange={(e) => setVersionLabel(e.target.value)}
+            placeholder={zh ? "版本名称" : "Version name"}
+            aria-label={zh ? "版本名称" : "Version name"}
+            className="h-8 w-36 text-xs"
+          />
           <Button type="submit" size="sm" variant="outline" disabled={!items.length}>
             <Save size={13} /> {zh ? "保存版本" : "Save version"}
           </Button>
@@ -187,7 +228,12 @@ function BeliefRow({ item, onDelete }: { item: BeliefItem; onDelete: () => void 
   return (
     <li className="rounded-lg border border-line bg-bg p-3" style={{ borderLeft: `3px solid ${STATUS_COLOR[item.status]}` }}>
       <div className="flex flex-wrap items-start gap-2">
-        <BufferedInput value={item.text} onCommit={(v) => void updateBelief(item.id, { text: v })} aria-label={zh ? "内容" : "Text"} className="serif min-w-[200px] flex-1 text-[15px]" />
+        <BufferedInput
+          value={item.text}
+          onCommit={(v) => void updateBelief(item.id, { text: v })}
+          aria-label={zh ? "内容" : "Text"}
+          className="serif min-w-[200px] flex-1 text-[15px]"
+        />
         <div role="radiogroup" aria-label={zh ? "状态" : "Status"} className="flex flex-wrap gap-1">
           {BELIEF_STATUSES.map((s) => (
             <button
@@ -195,7 +241,10 @@ function BeliefRow({ item, onDelete }: { item: BeliefItem; onDelete: () => void 
               role="radio"
               aria-checked={item.status === s}
               onClick={() => void updateBelief(item.id, { status: s })}
-              className={cn("h-7 rounded-md border px-2 text-[11.5px] transition-colors", item.status === s ? "text-bg" : "border-line text-muted hover:text-ink")}
+              className={cn(
+                "h-7 rounded-md border px-2 text-[11.5px] transition-colors",
+                item.status === s ? "text-bg" : "border-line text-muted hover:text-ink",
+              )}
               style={item.status === s ? { background: STATUS_COLOR[s], borderColor: STATUS_COLOR[s] } : undefined}
             >
               {tl(BELIEF_STATUS_LABELS[s])}
@@ -204,7 +253,12 @@ function BeliefRow({ item, onDelete }: { item: BeliefItem; onDelete: () => void 
         </div>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <Select value={item.kind} onChange={(e) => void updateBelief(item.id, { kind: e.target.value as BeliefKind })} aria-label={zh ? "类型" : "Kind"} className="h-7 w-auto text-xs">
+        <Select
+          value={item.kind}
+          onChange={(e) => void updateBelief(item.id, { kind: e.target.value as BeliefKind })}
+          aria-label={zh ? "类型" : "Kind"}
+          className="h-7 w-auto text-xs"
+        >
           {BELIEF_KINDS.map((k) => (
             <option key={k} value={k}>
               {tl(BELIEF_KIND_LABELS[k])}
@@ -216,7 +270,11 @@ function BeliefRow({ item, onDelete }: { item: BeliefItem; onDelete: () => void 
             <FrameworkDot id={f} /> {tl(FRAMEWORKS[f].thinker)}
           </span>
         ))}
-        <button onClick={() => setMore(!more)} className="text-[11.5px] text-accent-ink underline-offset-2 hover:underline" aria-expanded={more}>
+        <button
+          onClick={() => setMore(!more)}
+          className="text-[11.5px] text-accent-ink underline-offset-2 hover:underline"
+          aria-expanded={more}
+        >
           {more ? (zh ? "收起" : "Less") : zh ? "关联框架与备注" : "Frameworks & note"}
         </button>
         <Button size="icon-sm" variant="ghost" className="ml-auto" onClick={onDelete} aria-label={t("delete")} title={t("delete")}>
@@ -232,15 +290,29 @@ function BeliefRow({ item, onDelete }: { item: BeliefItem; onDelete: () => void 
                 <button
                   key={f.id}
                   aria-pressed={on}
-                  onClick={() => void updateBelief(item.id, { frameworks: on ? item.frameworks.filter((x) => x !== f.id) : [...item.frameworks, f.id] })}
-                  className={cn("inline-flex h-6 items-center gap-1 rounded border px-1.5 text-[11px]", on ? "border-accent bg-accent/10 text-ink" : "border-line text-muted")}
+                  onClick={() =>
+                    void updateBelief(item.id, {
+                      frameworks: on ? item.frameworks.filter((x) => x !== f.id) : [...item.frameworks, f.id],
+                    })
+                  }
+                  className={cn(
+                    "inline-flex h-6 items-center gap-1 rounded border px-1.5 text-[11px]",
+                    on ? "border-accent bg-accent/10 text-ink" : "border-line text-muted",
+                  )}
                 >
                   <FrameworkDot id={f.id} /> {tl(f.thinker)}
                 </button>
               );
             })}
           </div>
-          <BufferedInput multiline rows={2} value={item.note} onCommit={(v) => void updateBelief(item.id, { note: v })} placeholder={zh ? "理由、来源、反思……" : "Reasons, sources, reflections…"} aria-label={t("notes")} />
+          <BufferedInput
+            multiline
+            rows={2}
+            value={item.note}
+            onCommit={(v) => void updateBelief(item.id, { note: v })}
+            placeholder={zh ? "理由、来源、反思……" : "Reasons, sources, reflections…"}
+            aria-label={t("notes")}
+          />
         </div>
       )}
     </li>
@@ -257,8 +329,14 @@ function StatusBar({ items, label }: { items: BeliefItem[]; label: string }) {
         <span className="text-ink">{label}</span>
         <span>{items.length}</span>
       </div>
-      <div className="flex h-3 w-full overflow-hidden rounded-sm border border-line" role="img" aria-label={`${label}: ${BELIEF_STATUSES.map((s) => `${tl(BELIEF_STATUS_LABELS[s])} ${c[s]}`).join(", ")}`}>
-        {BELIEF_STATUSES.map((s) => (c[s] ? <div key={s} style={{ width: `${(c[s] / total) * 100}%`, background: STATUS_COLOR[s] }} /> : null))}
+      <div
+        className="flex h-3 w-full overflow-hidden rounded-sm border border-line"
+        role="img"
+        aria-label={`${label}: ${BELIEF_STATUSES.map((s) => `${tl(BELIEF_STATUS_LABELS[s])} ${c[s]}`).join(", ")}`}
+      >
+        {BELIEF_STATUSES.map((s) =>
+          c[s] ? <div key={s} style={{ width: `${(c[s] / total) * 100}%`, background: STATUS_COLOR[s] }} /> : null,
+        )}
       </div>
     </div>
   );
@@ -282,7 +360,9 @@ function HistoryView() {
   if (!versions.length)
     return (
       <EmptyState icon={<History size={26} />} title={zh ? "还没有保存的版本" : "No saved versions yet"}>
-        {zh ? "在“构建”中点击“保存版本”，为你此刻的哲学拍一张快照。之后就能看到它如何变化。" : "Use “Save version” in Build to snapshot your philosophy as it stands. Later you can see how it has changed."}
+        {zh
+          ? "在“构建”中点击“保存版本”，为你此刻的哲学拍一张快照。之后就能看到它如何变化。"
+          : "Use “Save version” in Build to snapshot your philosophy as it stands. Later you can see how it has changed."}
       </EmptyState>
     );
 
@@ -312,7 +392,12 @@ function HistoryView() {
       <div className="min-w-0 space-y-5">
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-muted">{zh ? "比较" : "Compare"}</span>
-          <Select value={base?.id ?? ""} onChange={(e) => setBaseId(e.target.value)} aria-label={zh ? "较早版本" : "Earlier version"} className="w-auto">
+          <Select
+            value={base?.id ?? ""}
+            onChange={(e) => setBaseId(e.target.value)}
+            aria-label={zh ? "较早版本" : "Earlier version"}
+            className="w-auto"
+          >
             {versions.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.label}
@@ -320,7 +405,12 @@ function HistoryView() {
             ))}
           </Select>
           <span className="text-muted">→</span>
-          <Select value={targetId} onChange={(e) => setTargetId(e.target.value)} aria-label={zh ? "较新版本" : "Later version"} className="w-auto">
+          <Select
+            value={targetId}
+            onChange={(e) => setTargetId(e.target.value)}
+            aria-label={zh ? "较新版本" : "Later version"}
+            className="w-auto"
+          >
             <option value="current">{zh ? "当前" : "Current"}</option>
             {versions.map((v) => (
               <option key={v.id} value={v.id}>

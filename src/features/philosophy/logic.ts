@@ -92,11 +92,11 @@ export function matrixRows(frameworks: FrameworkId[], dimensions: MatrixDimensio
   return dimensions.map((d) => ({ dimension: d, label: DIMENSION_LABELS[d], cells: frameworks.map((f) => ({ frameworkId: f, ...MATRIX[d][f] })) }));
 }
 
-export function matrixMarkdown(frameworks: FrameworkId[], dimensions: MatrixDimension[], lang: Lang): string {
-  const head = `| ${tr(UI.matrix, lang)} | ${frameworks.map((f) => tr(FRAMEWORKS[f].thinker, lang)).join(" | ")} |`;
-  const sep = `| --- | ${frameworks.map(() => "---").join(" | ")} |`;
+export function matrixMarkdown(frameworks: FrameworkId[], dimensions: MatrixDimension[], lang: Lang, personal:Record<string,string>={}): string {
+  const head = `| ${tr(UI.matrix, lang)} | ${frameworks.map((f) => tr(FRAMEWORKS[f].thinker, lang)).join(" | ")} | ${tr(UI.builder,lang)} |`;
+  const sep = `| --- | ${frameworks.map(() => "---").join(" | ")} | --- |`;
   const rows = matrixRows(frameworks, dimensions).map(
-    (r) => `| ${tr(r.label, lang)} | ${r.cells.map((c) => `${tr(c.text, lang)} _(${c.basis})_`.replace(/\|/g, "/")).join(" | ")} |`,
+    (r) => `| ${tr(r.label, lang)} | ${r.cells.map((c) => `${tr(c.text, lang)} _(${c.basis})_`.replace(/\|/g, "/")).join(" | ")} | ${(personal[r.dimension]??"").replace(/[|\n]/g," ")} |`,
   );
   return [`# ${tr(UI.matrix, lang)}`, "", tr(UI.generatedLabel, lang), "", head, sep, ...rows, ""].join("\n");
 }

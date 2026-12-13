@@ -1,11 +1,12 @@
 import type { FrameworkId, L, MatrixCell, MatrixDimension } from "../types";
+import { extended } from "../research/readings";
 import { l } from "./l";
 
 export const DIMENSION_LABELS: Record<MatrixDimension, L> = {
   meaning: l("Meaning of life", "人生的意义"),
   desire: l("Nature of desire", "欲望的本质"),
   suffering: l("Nature of suffering", "苦难的本质"),
-  happiness: l("Happiness versus peacefulness", "幸福与平静"),
+  happiness: l("Happiness", "幸福"),
   freedom: l("Individual freedom", "个人自由"),
   conformity: l("Social conformity", "社会从众"),
   rationality: l("Rationality", "理性"),
@@ -13,7 +14,8 @@ export const DIMENSION_LABELS: Record<MatrixDimension, L> = {
   growth: l("Personal growth", "个人成长"),
   responsibility: l("Moral responsibility", "道德责任"),
   wealth: l("Wealth and material needs", "财富与物质需求"),
-  death: l("Death and uncertainty", "死亡与不确定性"),
+  death: l("Death", "死亡"),
+peace:l("Peacefulness","平静"),autonomy:l("Autonomy","自主性"),interest:l("Intrinsic interest","内在兴趣"),individualism:l("Individualism","个人主义"),solitude:l("Solitude","独处"),uncertainty:l("Uncertainty","不确定性"),achievement:l("Achievement","成就"),society:l("Relationship with society","与社会的关系"),
 };
 
 const t = (en: string, zh: string): MatrixCell => ({ text: l(en, zh), basis: "textual" });
@@ -26,6 +28,7 @@ const c = (en: string, zh: string): MatrixCell => ({ text: l(en, zh), basis: "ch
  * or character (a fictional character's view). No numerical scores.
  */
 export const MATRIX: Record<MatrixDimension, Record<FrameworkId, MatrixCell>> = {
+  ...extended,
   meaning: {
     schopenhauer: t("No purpose in the world; insight into the will and its quieting is the deepest response.", "世界没有目的；洞察意志并使之平息是最深刻的回应。"),
     nietzsche: t("Not given but created; the task is to revalue values and affirm life.", "意义不是被给予的，而是被创造的；任务是重估价值并肯定生命。"),
