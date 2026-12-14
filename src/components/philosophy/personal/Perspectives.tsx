@@ -93,6 +93,7 @@ export function Influences() {
             "影响可能引发疑问、启发实践，也可能激起反对。建立关联不代表赞同。",
           )}
         </p>
+        <a className="rs-link" href={"#meta/journey/integration/" + focus}>{w("Explore links to propositions", "审视与命题的关联")} →</a>
         <div className="pf-map">
           <div className="pf-hub serif">{w("My Philosophy", "我的思想")}</div>
           <div>

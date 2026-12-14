@@ -1,4 +1,5 @@
 "use client";
+import { MetaWorkspace } from "./journey/Journey";
 import { Home, ToolLinks, Manifesto, Evolution, Review } from "./personal/Framework";
 import { Influences, Concepts, Literature } from "./personal/Perspectives";
 import { Audit, Decisions } from "./personal/Cases";
@@ -44,14 +45,14 @@ function StatusChip({ status }: { status: BeliefStatus }) {
 export function PhilosophyBuilder() {
   const { t, lang } = useT(),
     zh = lang === "zh";
-  const hash = useFragment().split("/")[0];
+  const [hash, section] = useFragment().split("/");
   const pages = {
     home: [zh ? "总览" : "Overview", <Home key="home" />],
     influences: [zh ? "影响与立场" : "Influences & positions", <Influences key="influences" />],
     build: [zh ? "构建" : "Build", <BuildView key="build" />],
     propositions: [zh ? "命题" : "Propositions", <Notebook key="propositions" claims />],
     review: [zh ? "批判性审查" : "Critical review", <Review key="review" />],
-    meta: [zh ? "元推理" : "Meta-reasoning", <Meta key="meta" />],
+    meta: [zh ? "元推理" : "Meta-reasoning", <MetaWorkspace key="meta"><Meta /></MetaWorkspace>],
     history: [zh ? "版本与比较" : "Versions & comparison", <HistoryView key="history" />],
     individualism: [zh ? "个人主义实验室" : "Individualism Lab", <Concepts key="concepts" />],
     pursuit: [zh ? "理性自我追求" : "Rational Self-Pursuit", <Decisions key="pursuit" pursuit />],
@@ -77,7 +78,7 @@ export function PhilosophyBuilder() {
       items={main.map((value) => ({ value, label: pages[value][0] }))}
     />
   );
-  if (tab === "home")
+  if (tab === "home" || (tab === "meta" && section === "journey"))
     return (
       <div className="lab-page pf-page">
         {tabs}
