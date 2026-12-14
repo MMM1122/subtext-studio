@@ -1,4 +1,5 @@
-export const propositions = [
+import { additions, reviewQuestions } from "../personal/framework";
+export const originalPropositions = [
   ["Believing that suffering has meaning does not necessarily make it worth enduring.", "相信痛苦有意义，并不必然使它值得忍受。"],
   [
     "An activity should not be classified as suffering solely because it requires substantial effort or because society perceives it as painful.",
@@ -12,6 +13,7 @@ export const propositions = [
   ["Interest may change how difficulty is experienced.", "兴趣可能改变人体验困难的方式。"],
   ["Whether suffering exists and whether it is worth enduring are separate questions.", "痛苦是否存在与它是否值得承受，是两个问题。"],
 ] as const;
+export const propositions = [...originalPropositions, ...additions];
 export const critiques = [
   [
     propositions[0],
@@ -70,7 +72,7 @@ export const critiques = [
     ],
   ],
 ] as const;
-export const questions = [
+const originalQuestions = [
   ["Does task difficulty independently predict subjective suffering?", "任务难度能否独立预测主观痛苦？"],
   ["Does meaning reduce suffering or increase willingness to endure it?", "意义减轻痛苦，还是提高忍受意愿？"],
   ["Does intrinsic interest alter the experience of cognitive effort?", "内在兴趣是否改变认知努力的体验？"],
@@ -82,6 +84,7 @@ export const questions = [
   ["Can curiosity motivate without external reward?", "没有外在奖励，好奇心足以激励行动吗？"],
   ["When does meaning justify unnecessary suffering in people’s eyes?", "在何种条件下，人们用意义为不必要的痛苦辩护？"],
 ] as const;
+export const questions = [...originalQuestions, ...reviewQuestions];
 export const meta = [
   ["Who defines suffering?", "谁定义痛苦？"],
   ["Who determines whether suffering has meaning?", "谁判定痛苦有没有意义？"],

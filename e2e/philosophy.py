@@ -126,6 +126,7 @@ async def main():
 
         # Builder
         await page.goto(BASE + "/philosophy/builder")
+        await page.get_by_role("tab", name="Build", exact=True).click()
         await page.get_by_placeholder("Write a belief, value, principle…").fill("Honesty matters more than comfort")
         await page.get_by_role("button", name="Add", exact=True).click()
         await page.get_by_role("radio", name="Accepted").first.wait_for()

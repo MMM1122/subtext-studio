@@ -23,8 +23,9 @@ Tests live in `src/tests/` and run real repositories against an in-memory Indexe
 | `backup.test.ts` | Export → JSON → import round trip creates a new, fully re-keyed project with internally consistent references; invalid and future-schema backups rejected; duplicate & cascade delete; Markdown / text manuscript export; demo seeding is idempotent under concurrent calls |
 | `philosophy.test.ts` | Philosophy Lab: every framework section present in English and Chinese; required references and all five source types; complete qualitative matrix; ten debates × six frameworks; seed graph integrity (documented vs interpretive, no personal seed content); bilingual library search; debate assembly; six decision readings without a verdict; belief version diffs; idempotent concurrent seeding; node delete cascades edges; seed restore; timeline reordering; reflections / decisions / versions / debates persistence; JSON export → import round trip; Markdown export |
 | `research.test.ts` | IndexedDB upgrade, concurrent field edits, versions, removal of related data, legacy and malformed imports, corpus links, utility, posterior odds and paired factorial contrasts |
+| `personal.test.ts` | Six original influences, stable edition history, reading and review links, isolated audit deletion, JSON restore, feasible sets, ties, Pareto dominance and changing objectives |
 
-All 46 tests across seven suites passed.
+All 52 tests across eight suites passed.
 
 ## End-to-end workflows (Playwright)
 
@@ -35,6 +36,7 @@ npm run build && npm start &          # or npm run dev
 BASE_URL=http://localhost:3000 python3 e2e/run.py e2e/workflows.py
 BASE_URL=http://localhost:3000 python3 e2e/philosophy.py
 BASE_URL=http://localhost:3000 python3 e2e/run.py e2e/research.py
+BASE_URL=http://localhost:3000 python3 e2e/run.py e2e/personal.py
 ```
 
 | # | Workflow | Checks |
@@ -63,6 +65,10 @@ All 30 lab checks passed in Chrome against the production build with no console 
 ### Research workspaces (`e2e/research.py`)
 
 In a clean browser profile, follow a concept to a paper, change scenarios, inspect a model, edit an event and add a graph pathway. Create a question, open its experiment and download synthetic data. Compare proposition versions, restore a JSON backup, check Markdown and test action deletion. Check eleven mobile sections in Chinese dark mode. The harness accepts `PLAYWRIGHT_CHANNEL=chrome`.
+
+### My Philosophy V1.1 (`e2e/personal.py`)
+
+Check the exact influence map, explicit endorsement and rejection, V1.0 comparison, concept and literature notes, responsibility audit, case sharing, constraints, synthetic plots, draft recovery and eleven Chinese phone layouts in dark mode. See the [implementation report](MY_PHILOSOPHY_V1_1.md).
 
 ## Manual checks performed
 

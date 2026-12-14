@@ -87,8 +87,8 @@ describe("research notebooks", () => {
 describe("research corpus and examples", () => {
   it("resolves concept and reading links in both directions", () => {
     expect(MATRIX_DIMENSIONS).toHaveLength(20);
-    expect(questions).toHaveLength(10);
-    expect(propositions).toHaveLength(6);
+    expect(questions).toHaveLength(20);
+    expect(propositions).toHaveLength(16);
     expect(critiques).toHaveLength(8);
     expect(Object.keys(concepts)).toHaveLength(23);
     expect(papers).toHaveLength(16);

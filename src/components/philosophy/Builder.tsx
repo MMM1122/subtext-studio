@@ -1,7 +1,10 @@
 "use client";
+import { Home, ToolLinks, Manifesto, Evolution, Review } from "./personal/Framework";
+import { Influences, Concepts, Literature } from "./personal/Perspectives";
+import { Audit, Decisions } from "./personal/Cases";
 import { Notebook, Meta } from "./research/Notebook";
 import { useFragment } from "./research/Shared";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { History, Plus, Save, Trash2 } from "lucide-react";
 import { FRAMEWORK_LIST, FRAMEWORKS } from "@/features/philosophy/content/frameworks";
 import { BELIEF_KIND_LABELS, BELIEF_STATUS_LABELS } from "@/features/philosophy/i18n";
@@ -38,38 +41,77 @@ function StatusChip({ status }: { status: BeliefStatus }) {
   );
 }
 
-type Tab = "build" | "history" | "propositions" | "meta";
-
 export function PhilosophyBuilder() {
-  const { t, lang } = useT();
+  const { t, lang } = useT(),
+    zh = lang === "zh";
   const hash = useFragment().split("/")[0];
-  const tab: Tab = hash === "history" || hash === "propositions" || hash === "meta" ? hash : "build";
-  const setTab = (v: Tab) => {
-    window.location.hash = v;
-  };
-  const zh = lang === "zh";
+  const pages = {
+    home: [zh ? "总览" : "Overview", <Home key="home" />],
+    influences: [zh ? "影响与立场" : "Influences & positions", <Influences key="influences" />],
+    build: [zh ? "构建" : "Build", <BuildView key="build" />],
+    propositions: [zh ? "命题" : "Propositions", <Notebook key="propositions" claims />],
+    review: [zh ? "批判性审查" : "Critical review", <Review key="review" />],
+    meta: [zh ? "元推理" : "Meta-reasoning", <Meta key="meta" />],
+    history: [zh ? "版本与比较" : "Versions & comparison", <HistoryView key="history" />],
+    individualism: [zh ? "个人主义实验室" : "Individualism Lab", <Concepts key="concepts" />],
+    pursuit: [zh ? "理性自我追求" : "Rational Self-Pursuit", <Decisions key="pursuit" pursuit />],
+    responsibility: [zh ? "责任审查" : "Responsibility Audit", <Audit key="audit" />],
+    ethics: [zh ? "伦理决策沙盘" : "Ethical Decision Sandbox", <Decisions key="ethics" />],
+    literature: [zh ? "比较文学" : "Comparative Literature", <Literature key="literature" />],
+    manifesto: [zh ? "个人宣言" : "Personal manifesto", <Manifesto key="manifesto" />],
+    evolution: [zh ? "版本沿革" : "Edition comparison", <Evolution key="evolution" />],
+  } as const;
+  type Page = keyof typeof pages;
+  const tab = Object.hasOwn(pages, hash) ? (hash as Page) : "home";
+  useEffect(() => {
+    document.getElementById("phil-main")?.scrollTo(0, 0);
+  }, [tab]);
+  const main: Page[] = ["home", "influences", "build", "propositions", "review", "meta", "history"];
+  const tabs = (
+    <Tabs<Page>
+      className="pf-nav"
+      value={main.includes(tab) ? tab : "home"}
+      onChange={(v) => {
+        window.location.hash = v;
+      }}
+      items={main.map((value) => ({ value, label: pages[value][0] }))}
+    />
+  );
+  if (tab === "home")
+    return (
+      <div className="lab-page pf-page">
+        {tabs}
+        <div className="rs">{pages[tab][1]}</div>
+      </div>
+    );
   return (
     <PhilPage
-      kicker={t("labName")}
-      title={t("builder")}
-      intro={
-        zh
-          ? "记录你的信念，以及什么可能改变它们。保存一个版本，日后再与新的想法对照。"
-          : "Write down what you believe and what might change your mind. Save a version to compare it with your thinking later."
+      wide
+      title={pages[tab][0]}
+      kicker={t("builder") + " · V1.1"}
+      actions={
+        <a className="rs-link" href="#home">
+          ← {zh ? "我的思想" : "My Philosophy"}
+        </a>
       }
     >
-      <Tabs<Tab>
-        value={tab}
-        onChange={setTab}
-        className="mb-5"
-        items={[
-          { value: "build", label: zh ? "构建" : "Build" },
-          { value: "propositions", label: zh ? "命题" : "Propositions" },
-          { value: "meta", label: zh ? "元推理" : "Meta-reasoning" },
-          { value: "history", label: zh ? "版本与比较" : "Versions & comparison" },
-        ]}
-      />
-      {tab === "propositions" ? <Notebook claims /> : tab === "meta" ? <Meta /> : tab === "build" ? <BuildView /> : <HistoryView />}
+      {tabs}
+      <div className="rs">
+        {!main.includes(tab) && <ToolLinks current={tab} />}
+        {tab === "history" && (
+          <a className="rs-link" href="#evolution">
+            {zh ? "对比 V1.0 和 V1.1" : "Compare V1.0 and V1.1"} →
+          </a>
+        )}
+        {tab === "propositions" && (
+          <p className="rs-caution">
+            {zh
+              ? "P001–006 保留自 V1.0，P007–016 为 V1.1 新增。这些个人命题可以质疑或反对。"
+              : "P001–006 carry forward from V1.0. P007–016 are personal propositions introduced in V1.1. Each is open to challenge."}
+          </p>
+        )}
+        {pages[tab][1]}
+      </div>
     </PhilPage>
   );
 }

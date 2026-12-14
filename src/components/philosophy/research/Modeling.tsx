@@ -1,4 +1,5 @@
 "use client";
+import Constrained from "../personal/Constrained";
 import Link from "next/link";
 import { useState } from "react";
 import { Select } from "@/components/ui/field";
@@ -70,6 +71,7 @@ export default function Modeling() {
         pages={{
           functions: ["Model explorer", "模型探索", <Explorer key="m" />],
           utility: ["Decision theory", "决策理论", <Utility key="u" />],
+          constrained: ["Constrained Utility Model","约束效用模型",<Constrained key="limits"/>],
           marr: ["Marr’s three levels", "马尔的三个层次", <Marr key="a" />],
         }}
       />
@@ -251,6 +253,7 @@ function Utility() {
     <>
       <Synthetic />
       <Panel title={w("Would you solve it for free?", "你愿意无偿解题吗？")}>
+        <a className="rs-link" href="#constrained">{w("Explore the V1.1 constrained model","探索 V1.1 约束模型")} →</a>
         <p>
           {w(
             "Imagine a proof with no pay, career benefit or public credit. Separate the enjoyment of searching from what the solution teaches you.",

@@ -30,3 +30,12 @@ export async function snapshot(id: string, initial: Fields = {}) {
     await research.add({ id: "version:" + id + ":" + newId(), fields, updatedAt: Date.now() });
   });
 }
+
+export async function removeAudit(id: string) {
+  if (!/^audit:[\w-]+$/.test(id)) throw new Error("Invalid audit ID");
+  const { research } = getPhilDB();
+  await research.db.transaction("rw", research, async () => {
+    await research.delete(id);
+    await research.where("id").startsWith("version:" + id + ":").delete();
+  });
+}
