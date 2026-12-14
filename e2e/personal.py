@@ -49,7 +49,7 @@ async def run(page, shot):
     await role("tab", "Influences & positions").click()
     authors = ["Arthur Schopenhauer", "Friedrich Nietzsche", "Henry David Thoreau",
                "Albert Camus", "Ayn Rand", "W. Somerset Maugham"]
-    assert await page.locator(".pf-map b").all_text_contents() == authors
+    await expect(page.locator(".pf-map b")).to_have_text(authors)
     await expect(page.locator(".rs-two > section").first).to_contain_text("Peaceful Striving")
     await expect(page.locator(".rs-two > section").first).to_contain_text("retain authority")
     await expect(page.locator(".rs-two > section").last).to_contain_text("fulfillment")
