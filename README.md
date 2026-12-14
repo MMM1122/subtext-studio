@@ -85,6 +85,7 @@ Because data is stored per browser, each deployment URL (origin) has its own sep
 
 ## Documentation
 
+- [My Philosophy V1.1 guide and implementation report](MY_PHILOSOPHY_V1_1.md)
 - [ARCHITECTURE.md](ARCHITECTURE.md) — technology choices, module communication, persistence.
 - [DATA_MODEL.md](DATA_MODEL.md) — entities, indexes, history semantics, migrations, backup format.
 - [USER_GUIDE.md](USER_GUIDE.md) — how to use each module.

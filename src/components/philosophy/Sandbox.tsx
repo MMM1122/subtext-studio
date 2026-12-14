@@ -46,6 +46,7 @@ export function DecisionSandbox() {
         </Button>
       }
     >
+      <a href="/philosophy/builder#ethics" className="rs-link mb-4 inline-block">{zh?"伦理决策沙盘":"Ethical Decision Sandbox"} →</a>
       <Select
         className="mb-5 w-full"
         value=""

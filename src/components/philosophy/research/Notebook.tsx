@@ -1,5 +1,6 @@
 "use client";
 
+import { Challenge } from "../personal/Framework";
 import { useState } from "react";
 import { Input, Select, BufferedInput } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,9 @@ function Links({ sheet }: { sheet: SheetState }) {
   const ownQ = useGroup("rq"),
     ownP = useGroup("claim");
   const options: Record<string, [string, string]> = {
+    constrained: [w("Constrained Utility Model","约束效用模型"),"modeling#constrained"],
+    responsibility: [w("Responsibility Audit","责任审查"),"builder#responsibility"],
+    literature: [w("Comparative Literature","比较文学"),"builder#literature"],
     model: [w("Mathematical model", "数学模型"), "modeling#functions"],
     utility: [w("Utility model", "效用模型"), "modeling#utility"],
     experiment: [w("Experiment", "实验"), "research#experiment"],
@@ -219,6 +223,7 @@ export function Notebook({ claims = false }: { claims?: boolean }) {
               <Options sheet={s} name="status" title={["Status", "状态"]} choices={status} />
               {!claims && <Options sheet={s} name="priority" title={["Priority", "优先级"]} choices={priority} />}
             </div>
+            {claims&&<Challenge id={current.id}/>}
             <Links sheet={s} />
             <Notes
               sheet={s}
