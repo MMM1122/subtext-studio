@@ -40,6 +40,7 @@ import {
   type ThoughtEdge,
   type ThoughtNode,
 } from "@/features/philosophy/types";
+import { useFragment } from "./research/Shared";
 import { useThoughtEdges, useThoughtNodes } from "@/lib/philosophy/hooks";
 import {
   addEdge,
@@ -191,12 +192,15 @@ export function ThoughtNetwork() {
 
 function NetworkInner() {
   const { t, tl, lang } = useT();
+  const fragment = useFragment();
   const nodesDb = useThoughtNodes();
   const edgesDb = useThoughtEdges();
   const flow = useReactFlow();
   const wrapRef = useRef<HTMLDivElement>(null);
 
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
+  const focused = useRef("");
+  const requested = fragment.startsWith("node/") ? fragment.slice(5) : "";
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
   const [kindFilter, setKindFilter] = useState<NodeKind[]>([...NODE_KINDS]);
   const [edgeFilter, setEdgeFilter] = useState<EdgeKind[]>([...EDGE_KINDS]);
@@ -210,6 +214,18 @@ function NetworkInner() {
   useEffect(() => {
     void ensureNetworkSeed();
   }, []);
+
+  // Open a specific author from the reading timeline after the network loads.
+  useEffect(() => {
+    if (!requested || focused.current === requested || !nodes.some(n => n.id === requested)) return;
+    const frame = requestAnimationFrame(() => {
+      focused.current = requested;
+      setSelectedNode(requested);
+      setSelectedEdge(null);
+      void flow.fitView({ nodes: [{ id: requested }], minZoom: 1, maxZoom: 1.1 });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [flow, nodes, requested]);
 
   const label = useCallback((n: ThoughtNode) => (lang === "zh" && n.titleZh ? n.titleZh : n.title), [lang]);
 
@@ -735,6 +751,11 @@ function NodePanel({
             {zh ? "连接" : "Connect"}
           </Button>
         </form>
+      )}
+      {node.frameworkId && node.id === "seed-" + node.frameworkId && (
+        <Link className="rs-link block" href={"/philosophy/builder#meta/journey/integration/" + node.frameworkId}>
+          {zh ? "思想的演变 · 影响图" : "The Evolution of My Mind · Influence map"} →
+        </Link>
       )}
       {node.frameworkId && (
         <Link

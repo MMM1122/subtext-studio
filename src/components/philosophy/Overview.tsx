@@ -49,6 +49,11 @@ export function PhilosophyOverview() {
         <span className="serif">{lang === "zh" ? "痛苦的认知建构：超越意义" : "The Construction of Suffering: Beyond Meaning"}</span>
         <span aria-hidden>↗</span>
       </Link>
+      <Link href="/philosophy/builder#meta/journey/solitude" className="research-feature">
+        <span className="phil-kicker">{lang === "zh" ? "元推理" : "Meta-reasoning"}</span>
+        <span className="serif">{lang === "zh" ? "思想的演变" : "The Evolution of My Mind"}</span>
+        <span aria-hidden>↗</span>
+      </Link>
       <section aria-labelledby="collection-name">
         <div className="lab-section-title">
           <div>

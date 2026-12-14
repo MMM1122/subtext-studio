@@ -81,6 +81,7 @@ export function Home() {
             <a href="#manifesto">
               {w("Read the manifesto", "阅读宣言")} <ArrowRight size={15} />
             </a>
+            <a href="#meta/journey/solitude">{w("The Evolution of My Mind", "思想的演变")}</a>
             <a href="#evolution">{w("Compare V1.0 and V1.1", "对比 V1.0 和 V1.1")}</a>
           </div>
         </div>
