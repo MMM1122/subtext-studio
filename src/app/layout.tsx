@@ -5,6 +5,7 @@ import "@fontsource/cormorant-garamond/latin-600.css";
 import "@fontsource/cormorant-garamond/latin-500-italic.css";
 import "./globals.css";
 import "./studio.css";
+import { Analytics } from "@vercel/analytics/next";
 import { AppProviders } from "@/components/layout/AppProviders";
 
 export const metadata: Metadata = {
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body>
         <AppProviders>{children}</AppProviders>
+        <Analytics />
       </body>
     </html>
   );
